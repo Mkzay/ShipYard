@@ -16,6 +16,11 @@ import {
   type ImportantDateRecord,
   type ImportantDateType,
 } from "@/lib/dates.validation";
+import {
+  DATE_TYPE_BADGE_MAP,
+  DATE_URGENCY_BADGE_MAP,
+} from "@/lib/harbor-badges";
+import { DateTypeBadge } from "@/components/projects/project-badges";
 import { DateFormModal } from "@/components/dates/date-form-modal";
 import { DeleteDateDialog } from "@/components/dates/delete-date-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -36,12 +41,7 @@ export const Route = createFileRoute("/_app/dates")({
 
 type HorizonFilter = "all" | "overdue" | "next_30";
 
-const URGENCY_STYLES: Record<DateUrgency, string> = {
-  overdue: "border-danger/35 bg-danger-soft text-danger",
-  today: "border-warning/40 bg-warning-soft text-warning",
-  soon: "border-warning/30 bg-warning-soft/70 text-warning",
-  upcoming: "border-border bg-paper text-ink-muted",
-};
+const URGENCY_STYLES: Record<DateUrgency, string> = DATE_URGENCY_BADGE_MAP;
 
 function DatesPage() {
   const { dates, projects, services, todayLagos } = Route.useLoaderData();
@@ -169,6 +169,7 @@ function DatesPage() {
 
           {IMPORTANT_DATE_TYPES.map((t) => {
             const active = typeFilter === t;
+            const typeMeta = DATE_TYPE_BADGE_MAP[t];
             return (
               <button
                 key={t}
@@ -182,6 +183,11 @@ function DatesPage() {
                     : "text-[var(--ink-2)] hover:bg-[#F1EADB] dark:hover:bg-well"
                 }`}
               >
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: typeMeta.dotColor }}
+                  aria-hidden="true"
+                />
                 <span>{IMPORTANT_DATE_TYPE_LABELS[t]}</span>
                 <span className="tabular-nums opacity-80">
                   {typeCounts[t]}
@@ -297,9 +303,7 @@ function DatesPage() {
                     </div>
 
                     <div className="md:col-span-2">
-                      <span className="inline-flex items-center rounded-full border border-border bg-paper px-2.5 py-0.5 text-[11px] text-ink-muted">
-                        {IMPORTANT_DATE_TYPE_LABELS[item.type]}
-                      </span>
+                      <DateTypeBadge type={item.type} />
                     </div>
                   </div>
 

@@ -43,6 +43,7 @@ import {
 import { ServiceCombobox } from "@/components/stack/service-combobox";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ServiceKindBadge } from "@/components/projects/project-badges";
 
 type StackViewTab = "all" | "actual" | "planned" | "diff";
 
@@ -613,13 +614,11 @@ export function StackSection({
                     <Link
                       to="/services/$serviceId"
                       params={{ serviceId: entry.serviceId }}
-                      className="text-sm font-semibold text-ink hover:text-forest hover:underline"
+                      className="text-sm font-semibold text-ink hover:text-citrus hover:underline"
                     >
                       {entry.serviceName}
                     </Link>
-                    <span className="rounded-full border border-border bg-paper px-2 py-0.5 text-[10px] text-ink-muted">
-                      {SERVICE_KIND_LABELS[entry.serviceKind]}
-                    </span>
+                    <ServiceKindBadge kind={entry.serviceKind} />
                   </div>
                   {entry.notes ? (
                     <p className="mt-0.5 truncate text-xs text-ink-muted">
@@ -629,14 +628,22 @@ export function StackSection({
                 </div>
 
                 <div className="flex items-center gap-1.5 md:col-span-2">
-                  <span className="rounded-full border border-border bg-paper px-2 py-0.5 text-[11px] text-ink-muted">
+                  <span
+                    className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${
+                      entry.plan === "paid"
+                        ? "border-[#F59E0B]/45 bg-[#F59E0B]/15 text-[#92400E] dark:text-[#FCD34D]"
+                        : entry.plan === "free"
+                          ? "border-[#0EA5E9]/40 bg-[#0EA5E9]/12 text-[#0369A1] dark:text-[#7DD3FC]"
+                          : "border-border bg-well text-ink-muted"
+                    }`}
+                  >
                     {PLAN_TIER_LABELS[entry.plan]}
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                    className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${
                       entry.state === "actual"
-                        ? "border-forest/25 bg-forest-soft text-forest"
-                        : "border-warning/35 bg-warning-soft text-warning"
+                        ? "border-[#10B981]/40 bg-[#10B981]/14 text-[#065F46] dark:text-[#6EE7B7]"
+                        : "border-[#F59E0B]/45 bg-[#F2B84B]/24 text-[#784A00] dark:text-[#FCD34D]"
                     }`}
                   >
                     {STACK_ENTRY_STATE_LABELS[entry.state]}

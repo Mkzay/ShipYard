@@ -9,6 +9,8 @@
 
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   /* Concept C ("Harbor Control") Surfaces */
   --paper: #F6F1E7;

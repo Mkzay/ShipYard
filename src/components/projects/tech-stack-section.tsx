@@ -15,6 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ProjectRecord } from "@/lib/projects.validation";
 import { updateProjectTechStackFn } from "@/lib/projects.functions";
+import { getTechCategoryChipClasses } from "@/lib/harbor-badges";
 import {
   EXTENDED_TECH_STACK_CATEGORIES,
   PRIMARY_TECH_STACK_CATEGORIES,
@@ -820,7 +821,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
                 {group.items.map((item) => (
                   <span
                     key={itemKey(item)}
-                    className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface px-2.5 py-0.5 text-xs font-medium text-ink"
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${getTechCategoryChipClasses(item.category)}`}
                   >
                     <span>{item.name}</span>
                     <button

@@ -16,6 +16,8 @@ import {
   SERVICE_KIND_LABELS,
   type ServiceKind,
 } from "@/lib/stack.validation";
+import { SERVICE_KIND_BADGE_MAP } from "@/lib/harbor-badges";
+import { ServiceKindBadge } from "@/components/projects/project-badges";
 import { ServiceFormModal } from "@/components/services/service-form-modal";
 import { DeleteServiceDialog } from "@/components/services/delete-service-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -127,6 +129,7 @@ function ServicesPage() {
 
           {activeKinds.map((kind) => {
             const active = kindFilter === kind;
+            const kindMeta = SERVICE_KIND_BADGE_MAP[kind];
             return (
               <button
                 key={kind}
@@ -140,6 +143,11 @@ function ServicesPage() {
                     : "text-[var(--ink-2)] hover:bg-[#F1EADB] dark:hover:bg-well"
                 }`}
               >
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: kindMeta.dotColor }}
+                  aria-hidden="true"
+                />
                 <span>{SERVICE_KIND_LABELS[kind]}</span>
                 <span className="tabular-nums opacity-80">
                   {kindCounts.get(kind) ?? 0}
@@ -204,7 +212,7 @@ function ServicesPage() {
               className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-well px-4 py-2 text-sm font-semibold text-ink hover:border-primary/60"
             >
               <ArrowsLeftRight size={16} weight="bold" aria-hidden="true" />
-              <span>Import or seed CSV</span>
+              <span>Import from CSV</span>
             </Link>
           </div>
         </div>
@@ -276,9 +284,7 @@ function ServicesPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 md:col-span-5 md:grid md:grid-cols-5 md:items-center">
                   <div className="md:col-span-2">
-                    <span className="inline-flex items-center rounded-full border border-border bg-paper px-2.5 py-0.5 text-[11px] text-ink-muted">
-                      {SERVICE_KIND_LABELS[svc.kind]}
-                    </span>
+                    <ServiceKindBadge kind={svc.kind} />
                   </div>
 
                   <div className="md:col-span-3">

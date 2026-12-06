@@ -594,7 +594,16 @@ function DashboardPage() {
 
                     <div className="flex items-center justify-end gap-1.5">
                       <span
-                        className={`h-2 w-2 rounded-full ${meta.dotClass}`}
+                        className={`h-2 w-2 rounded-full ${
+                          project.status === "idea"
+                            ? "border-2 bg-transparent"
+                            : ""
+                        }`}
+                        style={
+                          project.status === "idea"
+                            ? { borderColor: meta.dotColor }
+                            : { backgroundColor: meta.dotColor }
+                        }
                         aria-hidden="true"
                       />
                       <span className="font-mono text-[11px] text-ink-muted">

@@ -1,13 +1,12 @@
-import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, LockSimple } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { getSessionFn } from "@/lib/auth.functions";
 import { ShipYardMark } from "@/components/app/shipyard-logo";
 import {
   LandingHarborScene,
-  LayeredShipHullIllustration,
   OceanWaveStrip,
 } from "@/components/harbor/harbor-illustrations";
+import { HarborBento } from "@/components/landing/harbor-bento";
 import { HarborSearchPreview } from "@/components/landing/harbor-search-preview";
 import { SecretGuardDemo } from "@/components/landing/secret-guard-demo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -37,68 +36,56 @@ const ORBITAL_NODES: Array<{
   },
   {
     name: "Gemini",
-    dotColor: "#8E7CC3",
+    dotColor: "#A855F7",
     posClass: "top-[2%] right-[24%] xl:right-[28%]",
     lineCoords: { x1: 860, y1: 28, x2: 660, y2: 180 },
   },
   {
     name: "Supabase",
-    dotColor: "#6FA287",
+    dotColor: "#10B981",
     posClass: "top-[13%] right-[6%] xl:right-[10%]",
     lineCoords: { x1: 1050, y1: 86, x2: 680, y2: 195 },
   },
   {
     name: "Better Auth",
-    dotColor: "#3E7CB1",
+    dotColor: "#6366F1",
     posClass: "top-[42%] left-[3%] xl:left-[7%]",
     lineCoords: { x1: 120, y1: 210, x2: 540, y2: 225 },
   },
   {
     name: "Sentry",
-    dotColor: "#C46B6B",
+    dotColor: "#14B8A6",
     posClass: "top-[44%] right-[3%] xl:right-[7%]",
     lineCoords: { x1: 1090, y1: 215, x2: 700, y2: 225 },
   },
   {
     name: "Neon",
-    dotColor: "#6FA287",
+    dotColor: "#10B981",
     posClass: "top-[64%] left-[12%] xl:left-[16%]",
     lineCoords: { x1: 220, y1: 315, x2: 560, y2: 245 },
   },
   {
     name: "Render",
-    dotColor: "#F2B84B",
+    dotColor: "#F59E0B",
     posClass: "top-[65%] right-[12%] xl:right-[16%]",
     lineCoords: { x1: 990, y1: 320, x2: 680, y2: 245 },
   },
 ];
 
 const TICKER_ITEMS = [
-  { name: "WishCanvas", status: "LIVE", color: "#6FA287" },
-  { name: "Bookbound", status: "LIVE", color: "#6FA287" },
-  { name: "Who's the Imposter", status: "LIVE", color: "#6FA287" },
-  { name: "EidRecap", status: "BUILDING", color: "#F2B84B" },
-  { name: "Visual Flow", status: "BUILDING", color: "#F2B84B" },
+  { name: "WishCanvas", status: "LIVE", color: "#10B981" },
+  { name: "Bookbound", status: "LIVE", color: "#10B981" },
+  { name: "Who's the Imposter", status: "LIVE", color: "#10B981" },
+  { name: "EidRecap", status: "BUILDING", color: "#F59E0B" },
+  { name: "Visual Flow", status: "BUILDING", color: "#F59E0B" },
   { name: "Provisions", status: "IDEA", color: "#E8604C", hollow: true },
-  { name: "AmeriCare Portal", status: "DONE", color: "#7FB2D8" },
-];
-
-const CATALOG_CHIPS = [
-  "Vercel 7",
-  "Neon 4",
-  "Next.js 3",
-  "Render 2",
-  "Supabase 2",
-  "Better Auth 2",
-  "Gemini 1",
-  "Sentry 1",
-  "Resend 1",
+  { name: "AmeriCare Portal", status: "DONE", color: "#0EA5E9" },
+  { name: "HoardIt", status: "PAUSED", color: "#8B5CF6" },
 ];
 
 function LandingPage() {
   const { session } = Route.useLoaderData();
   const isSignedIn = Boolean(session);
-  const [hoveredDeck, setHoveredDeck] = useState<string | null>("Frontend");
 
   return (
     <div className="blueprint-grid min-h-[100dvh] bg-canvas text-ink">
@@ -186,7 +173,7 @@ function LandingPage() {
             {/* Center Hero Stack */}
             <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-[var(--card)] px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-ink-muted shadow-xs">
-                <span className="h-2 w-2 rounded-full bg-[#6FA287]" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
                 <span>Stack ledger · Zero credentials · MCP ready</span>
               </div>
 
@@ -256,151 +243,8 @@ function LandingPage() {
           </div>
         </section>
 
-        {/* Features Bento Grid */}
-        <section
-          id="stack-map"
-          className="mx-auto w-full max-w-[1180px] px-5 pt-20 pb-6 md:px-8 md:pt-24"
-        >
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--coral-ink)]">
-            What you get
-          </p>
-          <h2 className="mt-2 max-w-[18ch] font-display text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.75rem]">
-            Built for a builder with a lot of moving parts.
-          </h2>
-
-          {/* Top Row: 2 Bento Cards */}
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="harbor-panel flex flex-col justify-between rounded-[20px] p-6 sm:p-7">
-              <div>
-                <h3 className="font-display text-[21px] font-bold text-ink">
-                  Stack map
-                </h3>
-                <p className="mt-1.5 max-w-[38ch] text-sm leading-[1.55] text-[var(--ink-2)]">
-                  Open any project to see the services it runs on, deck by deck,
-                  with plan and state on each.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-col items-center justify-center rounded-[14px] bg-canvas/70 px-4 py-5">
-                <LayeredShipHullIllustration
-                  activeDeck={hoveredDeck}
-                  onSelectDeck={setHoveredDeck}
-                />
-                <p className="mt-2 font-mono text-[11px] font-medium text-ink-muted">
-                  Deck layer:{" "}
-                  <span className="font-semibold text-ink">
-                    {hoveredDeck ?? "Click a hull layer"}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <div
-              id="catalog"
-              className="harbor-panel flex flex-col justify-between rounded-[20px] p-6 sm:p-7"
-            >
-              <div>
-                <h3 className="font-display text-[21px] font-bold text-ink">
-                  One service catalog
-                </h3>
-                <p className="mt-1.5 max-w-[38ch] text-sm leading-[1.55] text-[var(--ink-2)]">
-                  Exact names, reused everywhere. See which builds share Neon,
-                  Vercel, or Resend at a glance.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {CATALOG_CHIPS.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-[6px] border border-border bg-canvas px-3 py-1.5 font-mono text-xs font-medium text-ink"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Row: 3 Bento Cards */}
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {/* Renewal radar */}
-            <div className="harbor-panel flex flex-col justify-between rounded-[20px] p-6">
-              <div>
-                <h3 className="font-display text-[19px] font-bold text-ink">
-                  Renewal radar
-                </h3>
-                <p className="mt-1 text-sm text-[var(--ink-2)]">
-                  Domains and plans, counted down.
-                </p>
-              </div>
-              <div className="mt-6 flex justify-center">
-                <div
-                  role="img"
-                  aria-label="96 days until domain renewal"
-                  className="relative flex h-[112px] w-[112px] items-center justify-center"
-                >
-                  <svg viewBox="0 0 112 112" className="h-full w-full -rotate-90">
-                    <circle
-                      cx="56"
-                      cy="56"
-                      r="42"
-                      fill="none"
-                      stroke="var(--tan)"
-                      strokeWidth="9"
-                    />
-                    <circle
-                      cx="56"
-                      cy="56"
-                      r="42"
-                      fill="none"
-                      stroke="#E8604C"
-                      strokeWidth="9"
-                      strokeLinecap="round"
-                      strokeDasharray={264}
-                      strokeDashoffset={92}
-                    />
-                  </svg>
-                  <span className="absolute font-display text-2xl font-bold text-ink">
-                    96d
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Timeboxed notes */}
-            <div className="harbor-panel flex flex-col justify-between rounded-[20px] p-6">
-              <div>
-                <h3 className="font-display text-[19px] font-bold text-ink">
-                  Timeboxed notes
-                </h3>
-                <p className="mt-1 text-sm text-[var(--ink-2)]">
-                  Scope, deadline and next step on every project.
-                </p>
-              </div>
-              <div className="mt-6 rounded-[12px] bg-canvas p-4 border-l-[3px] border-l-[#F2B84B] font-mono text-xs leading-relaxed text-ink">
-                <p>Timebox: 1 weekend</p>
-                <p>Next step: Verify webhook</p>
-                <p>Demo: yes</p>
-              </div>
-            </div>
-
-            {/* Zero credentials */}
-            <div className="harbor-panel flex flex-col justify-between rounded-[20px] p-6">
-              <div>
-                <h3 className="font-display text-[19px] font-bold text-ink">
-                  Zero credentials
-                </h3>
-                <p className="mt-1 text-sm text-[var(--ink-2)]">
-                  Shipyard records what you use, never the keys.
-                </p>
-              </div>
-              <div className="mt-6 flex items-center justify-center py-4">
-                <span className="inline-flex h-16 w-16 items-center justify-center rounded-[16px] bg-[#1F3A5F] text-[#FFFDF8]">
-                  <LockSimple size={28} weight="fill" aria-hidden="true" />
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Interactive Harbor Control Bento Grid */}
+        <HarborBento />
 
         {/* Live Secret Guard Verification */}
         <SecretGuardDemo />

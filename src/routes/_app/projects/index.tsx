@@ -29,6 +29,11 @@ import {
 } from "@/lib/projects.validation";
 import { getTechStackCategoryLabel } from "@/lib/tech-stack";
 import {
+  PROJECT_STATUS_BADGE_MAP,
+  getTechCategoryChipClasses,
+} from "@/lib/harbor-badges";
+import {
+  ProjectCategoryBadge,
   ProjectSizeBadge,
   ProjectStatusBadge,
 } from "@/components/projects/project-badges";
@@ -265,6 +270,7 @@ function ProjectsPage() {
 
           {PROJECT_STATUSES.map((status) => {
             const active = search.status === status;
+            const meta = PROJECT_STATUS_BADGE_MAP[status];
             return (
               <button
                 key={status}
@@ -272,12 +278,21 @@ function ProjectsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectStatus(status)}
-                className={`tactile-press inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${
+                className={`tactile-press inline-flex items-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold ${
                   active
-                    ? "btn-primary border-transparent"
+                    ? "bg-[var(--navy)] border-transparent text-[#FFFDF8]"
                     : "border-border bg-well text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >
+                <span
+                  className={`h-2 w-2 rounded-full ${status === "idea" ? "border-2 bg-transparent" : ""}`}
+                  style={
+                    status === "idea"
+                      ? { borderColor: meta.dotColor }
+                      : { backgroundColor: meta.dotColor }
+                  }
+                  aria-hidden="true"
+                />
                 <span>{PROJECT_STATUS_LABELS[status]}</span>
                 <span className="font-mono tabular-nums opacity-80">
                   {statusCounts[status]}
@@ -347,7 +362,7 @@ function ProjectsPage() {
               className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-well px-4 py-2 text-sm font-semibold text-ink hover:border-primary/60"
             >
               <ArrowsLeftRight size={16} weight="bold" aria-hidden="true" />
-              <span>Seed starter or import CSV</span>
+              <span>Import from Notion CSV</span>
             </Link>
           </div>
         </div>
@@ -421,11 +436,7 @@ function ProjectsPage() {
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <ProjectStatusBadge status={project.status} />
                         <ProjectSizeBadge size={project.size} />
-                        {project.category ? (
-                          <span className="rounded-full border border-border bg-well px-2 py-0.5 text-[11px] font-medium text-ink-muted">
-                            {project.category}
-                          </span>
-                        ) : null}
+                        <ProjectCategoryBadge category={project.category} />
                       </div>
                     </div>
                   </div>
@@ -442,7 +453,7 @@ function ProjectsPage() {
                     {project.techStack.slice(0, 5).map((tech) => (
                       <span
                         key={`${tech.category}-${tech.name}`}
-                        className="rounded-lg border border-border bg-well px-2 py-0.5 text-[11px] font-semibold text-ink"
+                        className={`rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${getTechCategoryChipClasses(tech.category)}`}
                       >
                         {tech.name}
                       </span>
@@ -560,7 +571,7 @@ function ProjectsPage() {
                           {project.techStack.slice(0, 3).map((tech) => (
                             <span
                               key={`${tech.category}-${tech.name}`}
-                              className="rounded-md border border-border bg-well px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted"
+                              className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${getTechCategoryChipClasses(tech.category)}`}
                             >
                               {tech.name}
                             </span>
@@ -588,11 +599,7 @@ function ProjectsPage() {
                     <span className="hidden md:inline-flex">
                       <ProjectSizeBadge size={project.size} />
                     </span>
-                    {project.category ? (
-                      <span className="max-w-full truncate rounded-full border border-border bg-well px-2 py-0.5 text-[11px] text-ink-muted">
-                        {project.category}
-                      </span>
-                    ) : null}
+                    <ProjectCategoryBadge category={project.category} />
                   </div>
                   <div className="font-mono text-xs font-medium text-ink-muted tabular-nums md:col-span-1 md:text-right">
                     {project.stackCount}{" "}

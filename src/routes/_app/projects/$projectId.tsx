@@ -12,6 +12,7 @@ import { getProjectStackFn } from "@/lib/stack.functions";
 import { describeDateCountdown } from "@/lib/dates.validation";
 import { slugifyProjectName } from "@/lib/harbor-layers";
 import {
+  ProjectCategoryBadge,
   ProjectSizeBadge,
   ProjectStatusBadge,
 } from "@/components/projects/project-badges";
@@ -135,11 +136,7 @@ function ProjectDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <ProjectStatusBadge status={project.status} />
             <ProjectSizeBadge size={project.size} />
-            {project.category ? (
-              <span className="font-mono text-xs text-ink-muted">
-                {project.category}
-              </span>
-            ) : null}
+            <ProjectCategoryBadge category={project.category} />
           </div>
 
           <div className="mt-3 flex items-center gap-3.5">

@@ -81,6 +81,11 @@ export function AppShell({ user, children }: AppShellProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [accountSheetOpen]);
 
+  const pageOwnsPrimaryCta =
+    location.pathname === "/projects" ||
+    location.pathname === "/services" ||
+    location.pathname === "/dates";
+
   async function handleSignOut() {
     setSigningOut(true);
     try {
@@ -263,14 +268,16 @@ export function AppShell({ user, children }: AppShellProps) {
               <MagnifyingGlass size={16} weight="bold" aria-hidden="true" />
             </button>
 
-            <Link
-              to="/projects"
-              search={{ new: true }}
-              className="btn-coral tactile-press hidden sm:inline-flex h-[42px] items-center gap-1.5 rounded-[12px] px-5 text-sm font-semibold"
-            >
-              <Plus size={15} weight="bold" aria-hidden="true" />
-              <span>New project</span>
-            </Link>
+            {!pageOwnsPrimaryCta ? (
+              <Link
+                to="/projects"
+                search={{ new: true }}
+                className="btn-coral tactile-press hidden sm:inline-flex h-[42px] items-center gap-1.5 rounded-[12px] px-5 text-sm font-semibold"
+              >
+                <Plus size={15} weight="bold" aria-hidden="true" />
+                <span>New project</span>
+              </Link>
+            ) : null}
 
             {/* Mobile Theme & Account Trigger */}
             <div className="flex items-center gap-1.5 md:hidden">

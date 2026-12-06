@@ -18,6 +18,7 @@ import {
 import {
   ProjectSizeBadge,
   ProjectStatusBadge,
+  ServiceKindBadge,
 } from "@/components/projects/project-badges";
 import { ServiceFormModal } from "@/components/services/service-form-modal";
 import { DeleteServiceDialog } from "@/components/services/delete-service-dialog";
@@ -111,9 +112,7 @@ function ServiceDetailPage() {
       {/* Header & blast-radius summary */}
       <section className="harbor-panel rounded-[20px] p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full border border-forest/25 bg-forest-soft px-2.5 py-0.5 text-[11px] font-medium text-forest">
-            {SERVICE_KIND_LABELS[service.kind]}
-          </span>
+          <ServiceKindBadge kind={service.kind} />
           {service.websiteUrl ? (
             <a
               href={service.websiteUrl}

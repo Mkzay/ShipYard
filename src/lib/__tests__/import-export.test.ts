@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  SPEC_SEED_PROJECTS,
   cleanNotionCellValue,
   mapFuzzyLayer,
   mapNotionSize,
   mapNotionStatus,
-  normalizeNameKey,
   parseCsv,
   parseProjectsCsv,
   parseStackCsv,
   serializeCsv,
 } from "../import-export";
-import { validateProjectInput } from "../projects.validation";
-import { inspectForSecrets } from "../secret-guard";
 
 describe("parseCsv & serializeCsv", () => {
   it("handles BOM, CRLF, quoted commas, escaped quotes, and multiline notes", () => {
@@ -100,33 +96,5 @@ describe("parseStackCsv", () => {
 
     expect(result.errors).toHaveLength(1);
     expect(result.errors[0]?.rowNumber).toBe(4);
-  });
-});
-
-describe("SPEC_SEED_PROJECTS integrity", () => {
-  it("has unique normalized project names and passes validation + Secret Guard", () => {
-    const seen = new Set<string>();
-    for (const seed of SPEC_SEED_PROJECTS) {
-      const key = normalizeNameKey(seed.name);
-      expect(seen.has(key), `Duplicate seed project: ${seed.name}`).toBe(false);
-      seen.add(key);
-
-      const validated = validateProjectInput({
-        name: seed.name,
-        description: seed.description,
-        status: seed.status,
-        size: seed.size,
-        category: seed.category,
-        liveUrl: seed.liveUrl ?? "",
-        repoUrl: "",
-        notes: seed.notes,
-      });
-      expect(validated.ok, `Invalid seed project ${seed.name}`).toBe(true);
-
-      for (const item of seed.stack) {
-        expect(inspectForSecrets(item.serviceName).blocked).toBe(false);
-        expect(inspectForSecrets(item.notes).blocked).toBe(false);
-      }
-    }
   });
 });

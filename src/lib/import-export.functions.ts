@@ -9,7 +9,6 @@ import {
 } from "@/lib/dates.validation";
 import { coerceTechStackRows, formatTechStackSummary } from "@/lib/tech-stack";
 import {
-  SPEC_SEED_PROJECTS,
   normalizeNameKey,
   parseProjectsCsv,
   parseStackCsv,
@@ -354,124 +353,6 @@ export const importStackCsvFn = createServerFn({ method: "POST" })
       createdEntries,
       existingEntries: existingEntriesCount,
       errors: parsed.errors,
-    };
-  });
-
-export const seedStarterProjectsFn = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .handler(async ({ context }) => {
-    const db = getDb();
-    const [existingProjects, existingServices, existingEntries] =
-      await Promise.all([
-        db
-          .select()
-          .from(projects)
-          .where(eq(projects.userId, context.user.id)),
-        db
-          .select({ id: services.id, name: services.name, normalizedName: services.normalizedName })
-          .from(services)
-          .where(eq(services.userId, context.user.id)),
-        db
-          .select({ entry: stackEntries })
-          .from(stackEntries)
-          .innerJoin(projects, eq(stackEntries.projectId, projects.id))
-          .where(eq(projects.userId, context.user.id)),
-      ]);
-
-    const projectByNorm = new Map<string, typeof projects.$inferSelect>();
-    for (const p of existingProjects) {
-      projectByNorm.set(normalizeNameKey(p.name), p);
-    }
-
-    const serviceByNorm = new Map<string, { id: string; name: string }>();
-    for (const s of existingServices) {
-      serviceByNorm.set(s.normalizedName, { id: s.id, name: s.name });
-    }
-
-    const entryByKey = new Map<string, typeof stackEntries.$inferSelect>();
-    for (const row of existingEntries) {
-      const e = row.entry;
-      entryByKey.set(
-        stackEntryIdentityKey(
-          e.projectId,
-          e.serviceId,
-          e.layer,
-          e.customLayerLabel ?? null,
-          e.state,
-        ),
-        e,
-      );
-    }
-
-    let createdProjects = 0;
-    let existingProjectsCount = 0;
-    let createdServices = 0;
-    let createdEntries = 0;
-    let existingEntriesCount = 0;
-
-    for (const seed of SPEC_SEED_PROJECTS) {
-      const key = normalizeNameKey(seed.name);
-      let projectId: string;
-      const existingProj = projectByNorm.get(key);
-      if (existingProj) {
-        projectId = existingProj.id;
-        existingProjectsCount += 1;
-      } else {
-        const res = await upsertProjectByName(
-          db,
-          context.user.id,
-          projectByNorm,
-          {
-            name: seed.name,
-            description: seed.description,
-            status: seed.status,
-            size: seed.size,
-            category: seed.category,
-            liveUrl: seed.liveUrl ?? null,
-            repoUrl: null,
-            notes: seed.notes,
-          },
-        );
-        projectId = res.id;
-        createdProjects += 1;
-      }
-
-      for (const item of seed.stack) {
-        const svcRes = await upsertServiceByName(
-          db,
-          context.user.id,
-          serviceByNorm,
-          item.serviceName,
-          item.serviceKind,
-        );
-        if (svcRes.status === "created") createdServices += 1;
-
-        const entryStatus = await upsertStackEntry(
-          db,
-          entryByKey,
-          projectId,
-          svcRes.id,
-          {
-            layer: item.layer,
-            customLayerLabel:
-              item.layer === "other" ? (item.customLayerLabel ?? "General") : null,
-            plan: item.plan,
-            state: item.state,
-            notes: item.notes,
-          },
-        );
-        if (entryStatus === "created") createdEntries += 1;
-        else existingEntriesCount += 1;
-      }
-    }
-
-    return {
-      ok: true as const,
-      createdProjects,
-      existingProjects: existingProjectsCount,
-      createdServices,
-      createdEntries,
-      existingEntries: existingEntriesCount,
     };
   });
 

@@ -54,7 +54,7 @@ const QUICK_ACTIONS: Array<Extract<SearchResultItem, { kind: "action" }>> = [
     kind: "action",
     id: "data-tools",
     label: "Import / Export CSV",
-    hint: "Seed starter projects or export CSV backups",
+    hint: "Import Notion CSV or export workspace backups",
     to: "/settings",
     search: { tab: "data" },
   },

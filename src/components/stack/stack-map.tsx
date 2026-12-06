@@ -15,13 +15,13 @@ import {
 } from "@/lib/stack.functions";
 import {
   PLAN_TIER_LABELS,
-  SERVICE_KIND_LABELS,
   STACK_ENTRY_STATE_LABELS,
   getStackLayerDisplayLabel,
   type StackEntryRecord,
   type StackLayer,
 } from "@/lib/stack.validation";
 import { getHarborLayerColor } from "@/lib/harbor-layers";
+import { ServiceKindBadge } from "@/components/projects/project-badges";
 import {
   GhostShipHullIllustration,
   LayerFlagIcon,
@@ -552,9 +552,7 @@ export function StackMap({
             </h4>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-[6px] border border-border bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-muted">
-                {SERVICE_KIND_LABELS[selectedEntry.serviceKind].toLowerCase()}
-              </span>
+              <ServiceKindBadge kind={selectedEntry.serviceKind} />
               <span className="rounded-[6px] border border-border bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-muted">
                 plan: {PLAN_TIER_LABELS[selectedEntry.plan].toLowerCase()}
               </span>

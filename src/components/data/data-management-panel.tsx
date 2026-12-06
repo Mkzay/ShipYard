@@ -4,20 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   CheckCircle,
   DownloadSimple,
-  Plant,
   UploadSimple,
   WarningCircle,
 } from "@phosphor-icons/react";
-import {
-  SPEC_SEED_PROJECTS,
-  parseProjectsCsv,
-  parseStackCsv,
-} from "@/lib/import-export";
+import { parseProjectsCsv, parseStackCsv } from "@/lib/import-export";
 import {
   exportWorkspaceCsvFn,
   importProjectsCsvFn,
   importStackCsvFn,
-  seedStarterProjectsFn,
   type ExportTarget,
 } from "@/lib/import-export.functions";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -37,22 +31,17 @@ function downloadTextFile(filename: string, content: string) {
 }
 
 /**
- * Unified Notion/CSV import, Spec starter seed, and portable CSV export workspace panel.
+ * Notion/CSV import and portable CSV export workspace panel.
  * Embedded inside `/settings?tab=data` and preserved at `/data` for backwards compatibility.
  */
 export function DataManagementPanel() {
   const router = useRouter();
-  const seedStarter = useServerFn(seedStarterProjectsFn);
   const importProjects = useServerFn(importProjectsCsvFn);
   const importStack = useServerFn(importStackCsvFn);
   const exportCsv = useServerFn(exportWorkspaceCsvFn);
 
   const fileInputId = useId();
   const textareaId = useId();
-
-  const [seedBusy, setSeedBusy] = useState(false);
-  const [seedSummary, setSeedSummary] = useState<string | null>(null);
-  const [seedError, setSeedError] = useState<string | null>(null);
 
   const [importMode, setImportMode] = useState<ImportMode>("projects");
   const [csvText, setCsvText] = useState("");
@@ -104,23 +93,6 @@ export function DataManagementPanel() {
       })),
     };
   }, [csvText, importMode]);
-
-  async function handleSeedStarter() {
-    setSeedBusy(true);
-    setSeedSummary(null);
-    setSeedError(null);
-    try {
-      const res = await seedStarter();
-      await router.invalidate({ sync: true });
-      setSeedSummary(
-        `Seeded ${res.createdProjects} new projects (${res.existingProjects} already present), ${res.createdServices} new services, and ${res.createdEntries} new stack entries (${res.existingEntries} already matched).`,
-      );
-    } catch {
-      setSeedError("Could not run starter seed. Try again.");
-    } finally {
-      setSeedBusy(false);
-    }
-  }
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -184,54 +156,8 @@ export function DataManagementPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Section 1: Spec Starter Seed */}
-      <section className="surface-card rounded-2xl p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                <Plant size={17} weight="bold" aria-hidden="true" />
-              </span>
-              <h3 className="font-display text-lg font-bold text-ink">
-                Spec starter seed ({SPEC_SEED_PROJECTS.length} known projects)
-              </h3>
-            </div>
-            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-ink-muted">
-              Idempotently populates WishCanvas, Provisions, Wahala, Imposter
-              Game, ShipYard, Bookbound, Restaurant Hub, WearTo, HoardIt, Blog
-              Site, Buy Me a Coke, EidRecap, and Orbit with confirmed stack
-              entries. Safe to run multiple times without creating duplicates.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            disabled={seedBusy}
-            onClick={handleSeedStarter}
-            className="btn-primary tactile-press inline-flex shrink-0 items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-semibold sm:self-auto disabled:opacity-60"
-          >
-            <Plant size={15} weight="bold" aria-hidden="true" />
-            <span>{seedBusy ? "Seeding..." : "Seed starter workspace"}</span>
-          </button>
-        </div>
-
-        {seedSummary ? (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-live/30 bg-live-soft px-3.5 py-2.5 text-xs text-live">
-            <CheckCircle size={16} weight="bold" className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>{seedSummary}</span>
-          </div>
-        ) : null}
-
-        {seedError ? (
-          <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs text-danger">
-            <WarningCircle size={16} weight="bold" className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>{seedError}</span>
-          </div>
-        ) : null}
-      </section>
-
-      {/* Section 2: Notion & CSV Import */}
-      <section className="surface-card rounded-2xl p-6 space-y-5">
+      {/* Section 1: Notion & CSV Import */}
+      <section className="harbor-panel rounded-[20px] p-6 space-y-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <div className="flex items-center gap-2">
