@@ -630,3 +630,131 @@ export function StormHarborIllustration({
     </div>
   );
 }
+
+export function AuthHarborIllustration({
+  variant = "desktop",
+  className = "",
+}: {
+  variant?: "desktop" | "compact";
+  className?: string;
+}) {
+  if (variant === "compact") {
+    return (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none select-none overflow-hidden ${className}`}
+      >
+        <svg
+          viewBox="0 0 360 130"
+          className="block h-[112px] w-full sm:h-[128px]"
+          preserveAspectRatio="xMidYMax slice"
+          fill="none"
+        >
+          <path
+            d="M0 92 Q90 70 190 88 T360 84 V130 H0 Z"
+            fill="var(--hills)"
+          />
+          <circle cx="298" cy="34" r="16" fill="#F2B84B" />
+          <g className="animate-cloud-drift">
+            <rect x="116" y="24" width="44" height="12" rx="6" fill="#FFFDF8" />
+            <rect x="128" y="18" width="22" height="10" rx="5" fill="#FFFDF8" />
+          </g>
+          {/* Compact Lighthouse */}
+          <g transform="translate(26, 26)">
+            <polygon
+              points="14,12 -30,2 -30,24 14,17"
+              fill="#F2B84B"
+              className="animate-lighthouse-beam"
+            />
+            <path d="M12 18H26L30 72H8L12 18Z" fill="#FFFDF8" />
+            <path d="M10 46H28L28.8 56H9.2L10 46Z" fill="#E8604C" />
+            <rect x="13" y="8" width="12" height="9" rx="1.5" fill="#1F3A5F" />
+            <circle cx="19" cy="12.5" r="2.4" fill="#F2B84B" />
+            <path d="M11 8L19 1L27 8H11Z" fill="#E8604C" />
+          </g>
+          <ContainerShipSvgGroup x={144} y={50} scale={0.78} />
+          <g className="animate-wave-back">
+            <path
+              d="M0 94 Q24 85 48 94 T96 94 T144 94 T192 94 T240 94 T288 94 T336 94 T384 94 T432 94 T480 94 V130 H0 Z"
+              fill="var(--sea-light)"
+              fillOpacity="0.72"
+            />
+          </g>
+          <g className="animate-wave-front">
+            <path
+              d="M0 103 Q24 95 48 103 T96 103 T144 103 T192 103 T240 103 T288 103 T336 103 T384 103 T432 103 T480 103 V130 H0 Z"
+              fill="var(--sea-deep)"
+            />
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none overflow-hidden ${className}`}
+    >
+      <svg
+        viewBox="0 0 460 190"
+        className="block h-[168px] w-full xl:h-[190px]"
+        preserveAspectRatio="xMidYMax slice"
+        fill="none"
+      >
+        <path
+          d="M0 134 Q115 104 240 130 T460 126 V190 H0 Z"
+          fill="var(--hills)"
+        />
+        <circle cx="380" cy="48" r="22" fill="#F2B84B" />
+        <g className="animate-cloud-drift">
+          <rect x="132" y="34" width="54" height="15" rx="7.5" fill="#FFFDF8" />
+          <rect x="146" y="26" width="28" height="11" rx="5.5" fill="#FFFDF8" />
+          <rect x="278" y="48" width="42" height="12" rx="6" fill="#FFFDF8" />
+        </g>
+
+        {/* Left Lighthouse */}
+        <g transform="translate(34, 34)">
+          <polygon
+            points="16,14 -38,2 -38,28 16,20"
+            fill="#F2B84B"
+            className="animate-lighthouse-beam"
+          />
+          <rect x="10" y="96" width="32" height="14" rx="2" fill="#1F3A5F" />
+          <path d="M14 22H34L38 96H10L14 22Z" fill="#FFFDF8" />
+          <path d="M12 62H36L37 74H11L12 62Z" fill="#E8604C" />
+          <rect x="15" y="10" width="18" height="11" rx="1.5" fill="#1F3A5F" />
+          <circle cx="24" cy="15.5" r="3" fill="#F2B84B" />
+          <path d="M13 10L24 1L35 10H13Z" fill="#E8604C" />
+        </g>
+
+        {/* Center Sailing Container Ship */}
+        <ContainerShipSvgGroup x={148} y={84} scale={1.04} />
+
+        {/* Right Dock Pier Silhouette */}
+        <g transform="translate(392, 62)">
+          <rect x="34" y="6" width="7" height="72" rx="1.5" fill="#1F3A5F" />
+          <rect x="4" y="10" width="52" height="5" rx="1.5" fill="#E8604C" />
+          <rect x="16" y="15" width="2" height="18" fill="#1F3A5F" />
+          <rect x="0" y="72" width="68" height="10" rx="1.5" fill="#1F3A5F" />
+        </g>
+
+        {/* Ocean Wave Layers */}
+        <g className="animate-wave-back">
+          <path
+            d="M0 140 Q28 128 56 140 T112 140 T168 140 T224 140 T280 140 T336 140 T392 140 T448 140 T504 140 T560 140 V190 H0 Z"
+            fill="var(--sea-light)"
+            fillOpacity="0.72"
+          />
+        </g>
+        <g className="animate-wave-front">
+          <path
+            d="M0 152 Q28 142 56 152 T112 152 T168 152 T224 152 T280 152 T336 152 T392 152 T448 152 T504 152 T560 152 V190 H0 Z"
+            fill="var(--sea-deep)"
+          />
+        </g>
+      </svg>
+    </div>
+  );
+}
+

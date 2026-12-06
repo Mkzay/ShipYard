@@ -64,10 +64,10 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
   }
 
   return (
-    <div className="surface-card rounded-2xl p-6 sm:p-8">
+    <div className="harbor-panel rounded-[20px] p-6 sm:p-8">
       <div>
         <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
-          Sign in to ShipYard
+          Sign in to Shipyard
         </h2>
         <p className="mt-1.5 text-sm text-ink-muted">
           Access your project stack registry and service dependency map.
@@ -159,7 +159,7 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-primary tactile-press w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+          className="btn-coral tactile-press w-full rounded-[12px] px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
         >
           {submitting ? "Signing in..." : "Sign in"}
         </button>

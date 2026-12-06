@@ -13,10 +13,10 @@ import { StormHarborIllustration } from "@/components/harbor/harbor-illustration
 import appCss from "@/styles/app.css?url";
 
 const SITE_URL = "https://shipyard.mkzay.workers.dev";
-const SITE_TITLE = "ShipYard | Track every project and service you ship";
+const SITE_TITLE = "Shipyard | Your whole stack, on one screen.";
 const SITE_DESCRIPTION =
-  "A calm project and stack registry to track what every build runs on, what depends on what, and what expires next. Never stores credentials.";
-const OG_IMAGE_URL = `${SITE_URL}/og-card.png`;
+  "Track every project you build, the services under each one, and the dates you cannot afford to miss. Zero credentials stored.";
+const OG_IMAGE_URL = `${SITE_URL}/og-card.png?v=harbor-c`;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -32,21 +32,28 @@ export const Route = createRootRoute({
       { title: SITE_TITLE },
       { name: "description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "ShipYard" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:site_name", content: "Shipyard" },
       { property: "og:title", content: SITE_TITLE },
       { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:image", content: OG_IMAGE_URL },
+      { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
         content:
-          "ShipYard Harbor Control overview showing your whole stack on one screen with warm paper, deep navy, and container ship panorama.",
+          "Shipyard Harbor Control preview showing warm paper typography, WishCanvas stack map nodes, and container ship panorama.",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: SITE_TITLE },
       { name: "twitter:description", content: SITE_DESCRIPTION },
       { name: "twitter:image", content: OG_IMAGE_URL },
+      {
+        name: "twitter:image:alt",
+        content:
+          "Shipyard Harbor Control preview showing warm paper typography, WishCanvas stack map nodes, and container ship panorama.",
+      },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

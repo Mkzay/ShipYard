@@ -24,15 +24,15 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
 
   if (!signUpAllowed) {
     return (
-      <div className="surface-card rounded-2xl p-6 sm:p-8">
-        <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+      <div className="harbor-panel rounded-[20px] p-6 sm:p-8">
+        <div className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
           <LockSimple size={18} weight="bold" aria-hidden="true" />
         </div>
         <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink">
           Private workspace
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Public registration is disabled for this ShipYard instance. The owner
+          Public registration is disabled for this Shipyard instance. The owner
           account is provisioned directly via{" "}
           <code className="rounded bg-well px-1.5 py-0.5 text-xs font-mono text-ink">
             pnpm seed:owner
@@ -47,7 +47,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
         <div className="mt-6">
           <Link
             to="/sign-in"
-            className="btn-primary tactile-press inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold"
+            className="btn-coral tactile-press inline-flex w-full items-center justify-center rounded-[12px] px-4 py-2.5 text-sm font-semibold"
           >
             Return to sign in
           </Link>
@@ -97,10 +97,10 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
   }
 
   return (
-    <div className="surface-card rounded-2xl p-6 sm:p-8">
+    <div className="harbor-panel rounded-[20px] p-6 sm:p-8">
       <div>
         <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
-          Create your ShipYard account
+          Create your Shipyard account
         </h2>
         <p className="mt-1.5 text-sm text-ink-muted">
           Set up your personal project and stack ledger.
@@ -193,7 +193,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-primary tactile-press w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+          className="btn-coral tactile-press w-full rounded-[12px] px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
         >
           {submitting ? "Creating account..." : "Create account"}
         </button>
