@@ -25,26 +25,26 @@ const ORBITAL_NODES: Array<{
   {
     name: "Vercel",
     dotColor: "#E8604C",
-    posClass: "top-[10%] left-[8%] xl:left-[12%]",
-    lineCoords: { x1: 180, y1: 72, x2: 560, y2: 195 },
+    posClass: "top-[18%] left-[5%] xl:left-[8%]",
+    lineCoords: { x1: 135, y1: 98, x2: 545, y2: 210 },
   },
   {
     name: "Next.js",
-    dotColor: "#1F3A5F",
-    posClass: "top-[2%] left-[27%] xl:left-[30%]",
-    lineCoords: { x1: 390, y1: 28, x2: 580, y2: 180 },
+    dotColor: "#3E7CB1",
+    posClass: "top-[1%] left-[17%] xl:left-[20%]",
+    lineCoords: { x1: 275, y1: 22, x2: 565, y2: 190 },
   },
   {
     name: "Gemini",
     dotColor: "#A855F7",
-    posClass: "top-[2%] right-[24%] xl:right-[28%]",
-    lineCoords: { x1: 860, y1: 28, x2: 660, y2: 180 },
+    posClass: "top-[1%] right-[16%] xl:right-[19%]",
+    lineCoords: { x1: 935, y1: 22, x2: 655, y2: 190 },
   },
   {
     name: "Supabase",
     dotColor: "#10B981",
-    posClass: "top-[13%] right-[6%] xl:right-[10%]",
-    lineCoords: { x1: 1050, y1: 86, x2: 680, y2: 195 },
+    posClass: "top-[19%] right-[4%] xl:right-[7%]",
+    lineCoords: { x1: 1085, y1: 102, x2: 685, y2: 210 },
   },
   {
     name: "Better Auth",
@@ -195,7 +195,7 @@ function LandingPage() {
             </div>
 
             {/* Center Hero Stack */}
-            <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+            <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center lg:pt-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-[var(--card)] px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-ink-muted shadow-xs">
                 <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
                 <span>Stack ledger · Zero credentials · MCP ready</span>
