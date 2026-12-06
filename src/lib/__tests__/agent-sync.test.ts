@@ -169,6 +169,11 @@ describe("prompt & config builders", () => {
       "/api/agent/services",
       "/api/agent/projects/upsert",
       "/api/agent/projects/bulk-upsert",
+      "/api/agent/projects/{projectId}",
+      "/api/agent/stack/{entryId}",
+      "/api/agent/services/{serviceId}",
+      "/api/agent/dates",
+      "/api/agent/dates/{dateId}",
     ]);
     expect(openApi.components.securitySchemes.BearerAuth.scheme).toBe("bearer");
   });
@@ -250,7 +255,38 @@ describe("handleMcpJsonRpc", () => {
       "upsert_project_stack",
       "add_important_date",
       "bulk_upsert_projects",
+      "update_project",
+      "delete_project",
+      "update_stack_entry",
+      "delete_stack_entry",
+      "update_service",
+      "delete_service",
+      "list_important_dates",
+      "update_important_date",
+      "delete_important_date",
     ]);
+
+    for (const [toolName, args] of [
+      ["update_project", { id: "not-a-uuid", name: "Test" }],
+      ["delete_project", { id: "not-a-uuid" }],
+      ["update_stack_entry", { entryId: "not-a-uuid", plan: "paid" }],
+      ["delete_stack_entry", { entryId: "not-a-uuid" }],
+      ["update_service", { id: "not-a-uuid", name: "Neon" }],
+      ["delete_service", { id: "not-a-uuid" }],
+      ["update_important_date", { dateId: "not-a-uuid", note: "Updated" }],
+      ["delete_important_date", { dateId: "not-a-uuid" }],
+    ] as const) {
+      const res = await handleMcpJsonRpc("user-1", {
+        jsonrpc: "2.0",
+        id: `bad-${toolName}`,
+        method: "tools/call",
+        params: { name: toolName, arguments: args },
+      });
+      expect(res.status).toBe(200);
+      expect(
+        (res.body as { result: { isError: boolean } }).result.isError,
+      ).toBe(true);
+    }
 
     const invalidToolCall = await handleMcpJsonRpc("user-1", {
       jsonrpc: "2.0",

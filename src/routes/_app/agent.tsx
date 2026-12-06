@@ -732,34 +732,46 @@ function AgentSyncPage() {
         <div className="grid grid-cols-1 gap-2 text-xs text-ink-muted sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-md border border-border bg-paper/50 p-3">
             <p className="font-mono text-[11px] font-semibold text-ink">
-              GET /api/agent/projects
+              Projects CRUD
             </p>
-            <p className="mt-1">
-              List projects and current stacks (<code className="font-mono">?q=</code>, <code className="font-mono">?status=</code>).
+            <p className="mt-1 font-mono text-[10px] text-ink-muted">
+              GET/POST /api/agent/projects(/upsert, /bulk-upsert)
+            </p>
+            <p className="mt-0.5 font-mono text-[10px] text-ink-muted">
+              GET/PATCH/DELETE /api/agent/projects/:id
             </p>
           </div>
           <div className="rounded-md border border-border bg-paper/50 p-3">
             <p className="font-mono text-[11px] font-semibold text-ink">
+              Stack Layers
+            </p>
+            <p className="mt-1 font-mono text-[10px] text-ink-muted">
+              PATCH /api/agent/stack/:entryId
+            </p>
+            <p className="mt-0.5 font-mono text-[10px] text-ink-muted">
+              DELETE /api/agent/stack/:entryId
+            </p>
+          </div>
+          <div className="rounded-md border border-border bg-paper/50 p-3">
+            <p className="font-mono text-[11px] font-semibold text-ink">
+              Services CRUD
+            </p>
+            <p className="mt-1 font-mono text-[10px] text-ink-muted">
               GET /api/agent/services
             </p>
-            <p className="mt-1">
-              List canonical services so agents reuse exact provider names.
+            <p className="mt-0.5 font-mono text-[10px] text-ink-muted">
+              PATCH/DELETE /api/agent/services/:id
             </p>
           </div>
           <div className="rounded-md border border-border bg-paper/50 p-3">
             <p className="font-mono text-[11px] font-semibold text-ink">
-              POST /api/agent/projects/upsert
+              Important Dates
             </p>
-            <p className="mt-1">
-              Idempotently create or update one project, stack, and dates.
+            <p className="mt-1 font-mono text-[10px] text-ink-muted">
+              GET/POST /api/agent/dates
             </p>
-          </div>
-          <div className="rounded-md border border-border bg-paper/50 p-3">
-            <p className="font-mono text-[11px] font-semibold text-ink">
-              POST /api/agent/projects/bulk-upsert
-            </p>
-            <p className="mt-1">
-              Sync up to 50 projects and their stacks in a single call.
+            <p className="mt-0.5 font-mono text-[10px] text-ink-muted">
+              PATCH/DELETE /api/agent/dates/:id
             </p>
           </div>
         </div>

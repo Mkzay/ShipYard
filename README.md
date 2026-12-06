@@ -17,8 +17,8 @@ A calm project, tech-stack, dependency, and expiry-date ledger built to track wh
 - **Notion CSV Import & Backup Exports** — One-time idempotent migration from Notion Project Board and Tech Stack CSV exports, a 13-project starter seed, and full CSV backup downloads (`/data`).
 - **AI & Chat Agent Direct Sync (`/agent`)** — Sync projects directly from coding or chat assistants:
   - **Scoped Personal Agent Tokens** (`sy_pat_...`, stored strictly as one-way SHA-256 hashes).
-  - **Remote MCP Server** (`POST /api/mcp`) exposing `list_projects`, `list_services`, `upsert_project_stack`, `bulk_upsert_projects`, and `add_important_date`.
-  - **REST API & OpenAPI 3.1 Spec** (`/api/agent/projects`, `/api/agent/services`, `/api/agent/projects/upsert`, `/api/agent/projects/bulk-upsert`, and `/api/agent/openapi.json` for Custom GPT Actions / automation).
+  - **Remote MCP Server** (`POST /api/mcp`) exposing 14 full-CRUD tools across projects, stack entries, services, and dates (`list_projects`, `upsert_project_stack`, `bulk_upsert_projects`, `update_project`, `delete_project`, `update_stack_entry`, `delete_stack_entry`, `list_services`, `update_service`, `delete_service`, `list_important_dates`, `add_important_date`, `update_important_date`, `delete_important_date`).
+  - **REST API & OpenAPI 3.1 Spec** (`/api/agent/projects`, `/api/agent/projects/:projectId`, `/api/agent/stack/:entryId`, `/api/agent/services`, `/api/agent/services/:serviceId`, `/api/agent/dates`, `/api/agent/dates/:dateId`, `/api/agent/projects/upsert`, `/api/agent/projects/bulk-upsert`, and `/api/agent/openapi.json`).
   - **Chat Agent (No-API) Sync** — Copy a ready-made portfolio export prompt into ChatGPT, Claude, or Gemini, then paste its JSON reply for dry-run Secret Guard preview + bulk upsert.
 
 ---
@@ -49,10 +49,11 @@ A calm project, tech-stack, dependency, and expiry-date ledger built to track wh
 | `/api/health` | Health & DB configuration readiness probe (exposes zero secrets) |
 | `/api/mcp` | Streamable HTTP MCP endpoint (`Authorization: Bearer sy_pat_...`) |
 | `/api/agent/openapi.json` | OpenAPI 3.1 spec for Custom GPT Actions & automation |
-| `/api/agent/projects` | List scoped projects and stacks |
-| `/api/agent/services` | List canonical services |
-| `/api/agent/projects/upsert` | Idempotently create/update a project, stack layers, and dates |
-| `/api/agent/projects/bulk-upsert` | Bulk idempotent upsert (up to 50 projects) |
+| `/api/agent/projects`, `/api/agent/projects/$projectId` | List, get, edit (`PATCH`), or delete (`DELETE`) scoped projects |
+| `/api/agent/projects/upsert`, `/api/agent/projects/bulk-upsert` | Idempotent create/update for 1 or up to 50 projects |
+| `/api/agent/stack/$entryId` | Edit (`PATCH`) or delete (`DELETE`) a project stack entry |
+| `/api/agent/services`, `/api/agent/services/$serviceId` | List, edit (`PATCH`), or delete (`DELETE`, in-use guarded) services |
+| `/api/agent/dates`, `/api/agent/dates/$dateId` | List, add, edit (`PATCH`), or delete (`DELETE`) important dates |
 
 ---
 

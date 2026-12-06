@@ -1,4 +1,4 @@
-import { and, asc, countDistinct, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, countDistinct, desc, eq, isNull, ne } from "drizzle-orm";
 import { getDb, hasDatabaseUrl } from "@/db";
 import {
   agentTokens,
@@ -19,14 +19,24 @@ import {
   IMPORTANT_DATE_TYPES,
   validateImportantDateInput,
 } from "@/lib/dates.validation";
-import { normalizeNameKey } from "@/lib/import-export";
+import { mapFuzzyLayer, normalizeNameKey } from "@/lib/import-export";
 import { normalizeServiceName } from "@/lib/normalize";
-import { PROJECT_STATUSES, isValidUuid } from "@/lib/projects.validation";
+import {
+  PROJECT_SIZES,
+  PROJECT_STATUSES,
+  isValidUuid,
+  validateProjectInput,
+} from "@/lib/projects.validation";
+import {
+  buildServiceDeletionGuard,
+  validateServiceInput,
+} from "@/lib/services.validation";
 import {
   PLAN_TIERS,
   SERVICE_KINDS,
   STACK_ENTRY_STATES,
   STACK_LAYERS,
+  validateStackEntryInput,
   type StackLayer,
 } from "@/lib/stack.validation";
 
@@ -121,6 +131,7 @@ export async function listAgentProjects(
 
   const entryRows = await db
     .select({
+      entryId: stackEntries.id,
       projectId: stackEntries.projectId,
       layer: stackEntries.layer,
       customLayerLabel: stackEntries.customLayerLabel,
@@ -139,6 +150,7 @@ export async function listAgentProjects(
   const stackByProject = new Map<
     string,
     Array<{
+      entryId: string;
       layer: string;
       customLayerLabel: string | null;
       serviceId: string;
@@ -153,6 +165,7 @@ export async function listAgentProjects(
   for (const row of entryRows) {
     const bucket = stackByProject.get(row.projectId) ?? [];
     bucket.push({
+      entryId: row.entryId,
       layer: row.layer,
       customLayerLabel: row.customLayerLabel ?? null,
       serviceId: row.serviceId,
@@ -637,6 +650,838 @@ export async function addAgentImportantDate(userId: string, rawInput: unknown) {
   };
 }
 
+async function resolveProjectForUser(
+  userId: string,
+  target: { id?: string; name?: string },
+) {
+  if (target.id?.trim()) {
+    if (!isValidUuid(target.id)) {
+      return { ok: false as const, status: 422, error: "Invalid project ID." };
+    }
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(projects)
+      .where(
+        and(eq(projects.id, target.id.trim()), eq(projects.userId, userId)),
+      )
+      .limit(1);
+    if (!rows[0]) {
+      return { ok: false as const, status: 404, error: "Project not found." };
+    }
+    return { ok: true as const, project: rows[0] };
+  }
+
+  if (target.name?.trim()) {
+    const targetKey = normalizeNameKey(target.name);
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.userId, userId));
+    const matched = rows.find((p) => normalizeNameKey(p.name) === targetKey);
+    if (!matched) {
+      return {
+        ok: false as const,
+        status: 404,
+        error: `Project "${target.name.trim()}" not found.`,
+      };
+    }
+    return { ok: true as const, project: matched };
+  }
+
+  return {
+    ok: false as const,
+    status: 422,
+    error: "Provide a project id or currentName.",
+  };
+}
+
+export async function getAgentProject(userId: string, projectId: string) {
+  if (!isValidUuid(projectId)) {
+    return null;
+  }
+
+  const db = getDb();
+  const projectRows = await db
+    .select()
+    .from(projects)
+    .where(and(eq(projects.id, projectId.trim()), eq(projects.userId, userId)))
+    .limit(1);
+
+  const projectRow = projectRows[0];
+  if (!projectRow) {
+    return null;
+  }
+
+  const entryRows = await db
+    .select({
+      entryId: stackEntries.id,
+      layer: stackEntries.layer,
+      customLayerLabel: stackEntries.customLayerLabel,
+      plan: stackEntries.plan,
+      state: stackEntries.state,
+      notes: stackEntries.notes,
+      serviceId: services.id,
+      serviceName: services.name,
+      serviceKind: services.kind,
+    })
+    .from(stackEntries)
+    .innerJoin(services, eq(stackEntries.serviceId, services.id))
+    .where(eq(stackEntries.projectId, projectRow.id));
+
+  return {
+    id: projectRow.id,
+    name: projectRow.name,
+    description: projectRow.description,
+    status: projectRow.status,
+    size: projectRow.size,
+    category: projectRow.category,
+    liveUrl: projectRow.liveUrl ?? null,
+    repoUrl: projectRow.repoUrl ?? null,
+    notes: projectRow.notes,
+    updatedAt: projectRow.updatedAt.toISOString(),
+    stack: entryRows.map((row) => ({
+      entryId: row.entryId,
+      layer: row.layer,
+      customLayerLabel: row.customLayerLabel ?? null,
+      serviceId: row.serviceId,
+      serviceName: row.serviceName,
+      serviceKind: row.serviceKind,
+      plan: row.plan,
+      state: row.state,
+      notes: row.notes,
+    })),
+  };
+}
+
+export async function updateAgentProject(
+  userId: string,
+  target: { id?: string; currentName?: string },
+  rawPatch: unknown,
+) {
+  if (!rawPatch || typeof rawPatch !== "object" || Array.isArray(rawPatch)) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: "Update payload must be a JSON object.",
+    };
+  }
+
+  const found = await resolveProjectForUser(userId, {
+    id: target.id,
+    name: target.currentName,
+  });
+  if (!found.ok) {
+    return found;
+  }
+
+  const existing = found.project;
+  const patch = rawPatch as Record<string, unknown>;
+
+  const mergedInput = {
+    name: patch.name !== undefined ? patch.name : existing.name,
+    description:
+      patch.description !== undefined
+        ? patch.description
+        : existing.description,
+    status: patch.status !== undefined ? patch.status : existing.status,
+    size: patch.size !== undefined ? patch.size : existing.size,
+    category:
+      patch.category !== undefined ? patch.category : existing.category,
+    liveUrl:
+      patch.liveUrl !== undefined
+        ? (patch.liveUrl ?? "")
+        : (existing.liveUrl ?? ""),
+    repoUrl:
+      patch.repoUrl !== undefined
+        ? (patch.repoUrl ?? "")
+        : (existing.repoUrl ?? ""),
+    notes: patch.notes !== undefined ? patch.notes : existing.notes,
+  };
+
+  const validated = validateProjectInput(mergedInput);
+  if (!validated.ok) {
+    return {
+      ok: false as const,
+      status: 422,
+      field: validated.field,
+      error: validated.error,
+    };
+  }
+
+  const db = getDb();
+  const [updated] = await db
+    .update(projects)
+    .set({
+      name: validated.data.name,
+      description: validated.data.description,
+      status: validated.data.status,
+      size: validated.data.size,
+      category: validated.data.category,
+      liveUrl: validated.data.liveUrl,
+      repoUrl: validated.data.repoUrl,
+      notes: validated.data.notes,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(projects.id, existing.id), eq(projects.userId, userId)))
+    .returning();
+
+  if (!updated) {
+    return { ok: false as const, status: 404, error: "Project not found." };
+  }
+
+  return {
+    ok: true as const,
+    project: {
+      id: updated.id,
+      name: updated.name,
+      description: updated.description,
+      status: updated.status,
+      size: updated.size,
+      category: updated.category,
+      liveUrl: updated.liveUrl ?? null,
+      repoUrl: updated.repoUrl ?? null,
+      notes: updated.notes,
+      updatedAt: updated.updatedAt.toISOString(),
+    },
+  };
+}
+
+export async function deleteAgentProject(
+  userId: string,
+  target: { id?: string; name?: string },
+) {
+  const found = await resolveProjectForUser(userId, target);
+  if (!found.ok) {
+    return found;
+  }
+
+  const db = getDb();
+  const [deleted] = await db
+    .delete(projects)
+    .where(and(eq(projects.id, found.project.id), eq(projects.userId, userId)))
+    .returning({ id: projects.id, name: projects.name });
+
+  if (!deleted) {
+    return { ok: false as const, status: 404, error: "Project not found." };
+  }
+
+  return {
+    ok: true as const,
+    deleted: { id: deleted.id, name: deleted.name },
+  };
+}
+
+export async function updateAgentStackEntry(
+  userId: string,
+  entryId: string,
+  rawPatch: unknown,
+) {
+  if (!isValidUuid(entryId)) {
+    return { ok: false as const, status: 422, error: "Invalid stack entry ID." };
+  }
+  if (!rawPatch || typeof rawPatch !== "object" || Array.isArray(rawPatch)) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: "Update payload must be a JSON object.",
+    };
+  }
+
+  const db = getDb();
+  const rows = await db
+    .select({
+      entry: stackEntries,
+      serviceName: services.name,
+      serviceKind: services.kind,
+    })
+    .from(stackEntries)
+    .innerJoin(projects, eq(stackEntries.projectId, projects.id))
+    .innerJoin(services, eq(stackEntries.serviceId, services.id))
+    .where(and(eq(stackEntries.id, entryId.trim()), eq(projects.userId, userId)))
+    .limit(1);
+
+  const existingRow = rows[0];
+  if (!existingRow) {
+    return { ok: false as const, status: 404, error: "Stack entry not found." };
+  }
+
+  const patch = rawPatch as Record<string, unknown>;
+  let resolvedLayer: unknown =
+    patch.layer !== undefined ? patch.layer : existingRow.entry.layer;
+  let resolvedCustomLabel: unknown =
+    patch.customLayerLabel !== undefined
+      ? (patch.customLayerLabel ?? "")
+      : (existingRow.entry.customLayerLabel ?? "");
+
+  if (
+    typeof resolvedLayer === "string" &&
+    !(STACK_LAYERS as readonly string[]).includes(resolvedLayer.trim())
+  ) {
+    const mapped = mapFuzzyLayer(resolvedLayer);
+    resolvedLayer = mapped.layer;
+    if (
+      mapped.layer === "other" &&
+      (typeof resolvedCustomLabel !== "string" || !resolvedCustomLabel.trim())
+    ) {
+      resolvedCustomLabel = mapped.customLayerLabel;
+    }
+  }
+
+  const rawService =
+    patch.serviceName !== undefined
+      ? patch.serviceName
+      : patch.service !== undefined
+        ? patch.service
+        : existingRow.serviceName;
+
+  const validated = validateStackEntryInput({
+    projectId: existingRow.entry.projectId,
+    layer: resolvedLayer,
+    customLayerLabel: resolvedCustomLabel,
+    serviceName: rawService,
+    serviceKind:
+      patch.serviceKind !== undefined
+        ? patch.serviceKind
+        : existingRow.serviceKind,
+    plan: patch.plan !== undefined ? patch.plan : existingRow.entry.plan,
+    state: patch.state !== undefined ? patch.state : existingRow.entry.state,
+    notes: patch.notes !== undefined ? patch.notes : existingRow.entry.notes,
+  });
+
+  if (!validated.ok) {
+    return {
+      ok: false as const,
+      status: 422,
+      field: validated.field,
+      error: validated.error,
+    };
+  }
+
+  const normalizedService = normalizeServiceName(validated.data.serviceName);
+  const existingServiceRows = await db
+    .select()
+    .from(services)
+    .where(
+      and(
+        eq(services.userId, userId),
+        eq(services.normalizedName, normalizedService),
+      ),
+    )
+    .limit(1);
+
+  let serviceRecord = existingServiceRows[0];
+  if (!serviceRecord) {
+    const [insertedService] = await db
+      .insert(services)
+      .values({
+        userId,
+        name: validated.data.serviceName,
+        normalizedName: normalizedService,
+        kind: validated.data.serviceKind,
+      })
+      .returning();
+    if (!insertedService) {
+      return {
+        ok: false as const,
+        status: 500,
+        error: "Could not create canonical service.",
+      };
+    }
+    serviceRecord = insertedService;
+  }
+
+  const [updated] = await db
+    .update(stackEntries)
+    .set({
+      serviceId: serviceRecord.id,
+      layer: validated.data.layer,
+      customLayerLabel: validated.data.customLayerLabel,
+      plan: validated.data.plan,
+      state: validated.data.state,
+      notes: validated.data.notes,
+      updatedAt: new Date(),
+    })
+    .where(eq(stackEntries.id, existingRow.entry.id))
+    .returning();
+
+  if (!updated) {
+    return { ok: false as const, status: 404, error: "Stack entry not found." };
+  }
+
+  return {
+    ok: true as const,
+    entry: {
+      entryId: updated.id,
+      projectId: updated.projectId,
+      layer: updated.layer,
+      customLayerLabel: updated.customLayerLabel ?? null,
+      serviceId: serviceRecord.id,
+      serviceName: serviceRecord.name,
+      serviceKind: serviceRecord.kind,
+      plan: updated.plan,
+      state: updated.state,
+      notes: updated.notes,
+    },
+  };
+}
+
+export async function deleteAgentStackEntry(userId: string, entryId: string) {
+  if (!isValidUuid(entryId)) {
+    return { ok: false as const, status: 422, error: "Invalid stack entry ID." };
+  }
+
+  const db = getDb();
+  const rows = await db
+    .select({
+      entryId: stackEntries.id,
+      projectId: stackEntries.projectId,
+    })
+    .from(stackEntries)
+    .innerJoin(projects, eq(stackEntries.projectId, projects.id))
+    .where(and(eq(stackEntries.id, entryId.trim()), eq(projects.userId, userId)))
+    .limit(1);
+
+  const match = rows[0];
+  if (!match) {
+    return { ok: false as const, status: 404, error: "Stack entry not found." };
+  }
+
+  await db.delete(stackEntries).where(eq(stackEntries.id, match.entryId));
+
+  return {
+    ok: true as const,
+    deleted: { entryId: match.entryId, projectId: match.projectId },
+  };
+}
+
+async function resolveServiceForUser(
+  userId: string,
+  target: { id?: string; name?: string },
+) {
+  if (target.id?.trim()) {
+    if (!isValidUuid(target.id)) {
+      return { ok: false as const, status: 422, error: "Invalid service ID." };
+    }
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(services)
+      .where(
+        and(eq(services.id, target.id.trim()), eq(services.userId, userId)),
+      )
+      .limit(1);
+    if (!rows[0]) {
+      return { ok: false as const, status: 404, error: "Service not found." };
+    }
+    return { ok: true as const, service: rows[0] };
+  }
+
+  if (target.name?.trim()) {
+    const norm = normalizeServiceName(target.name);
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(services)
+      .where(and(eq(services.userId, userId), eq(services.normalizedName, norm)))
+      .limit(1);
+    if (!rows[0]) {
+      return {
+        ok: false as const,
+        status: 404,
+        error: `Service "${target.name.trim()}" not found.`,
+      };
+    }
+    return { ok: true as const, service: rows[0] };
+  }
+
+  return {
+    ok: false as const,
+    status: 422,
+    error: "Provide a service id or currentName.",
+  };
+}
+
+export async function updateAgentService(
+  userId: string,
+  target: { id?: string; currentName?: string },
+  rawPatch: unknown,
+) {
+  if (!rawPatch || typeof rawPatch !== "object" || Array.isArray(rawPatch)) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: "Update payload must be a JSON object.",
+    };
+  }
+
+  const found = await resolveServiceForUser(userId, {
+    id: target.id,
+    name: target.currentName,
+  });
+  if (!found.ok) {
+    return found;
+  }
+
+  const existing = found.service;
+  const patch = rawPatch as Record<string, unknown>;
+
+  const validated = validateServiceInput({
+    name: patch.name !== undefined ? patch.name : existing.name,
+    kind: patch.kind !== undefined ? patch.kind : existing.kind,
+    websiteUrl:
+      patch.websiteUrl !== undefined
+        ? (patch.websiteUrl ?? "")
+        : (existing.websiteUrl ?? ""),
+    notes: patch.notes !== undefined ? patch.notes : existing.notes,
+  });
+
+  if (!validated.ok) {
+    return {
+      ok: false as const,
+      status: 422,
+      field: validated.field,
+      error: validated.error,
+    };
+  }
+
+  const db = getDb();
+  const conflict = await db
+    .select({ id: services.id, name: services.name })
+    .from(services)
+    .where(
+      and(
+        eq(services.userId, userId),
+        eq(services.normalizedName, validated.data.normalizedName),
+        ne(services.id, existing.id),
+      ),
+    )
+    .limit(1);
+
+  if (conflict[0]) {
+    return {
+      ok: false as const,
+      status: 409,
+      field: "name",
+      error: `Another canonical service named "${conflict[0].name}" already exists.`,
+    };
+  }
+
+  const [updated] = await db
+    .update(services)
+    .set({
+      name: validated.data.name,
+      normalizedName: validated.data.normalizedName,
+      kind: validated.data.kind,
+      websiteUrl: validated.data.websiteUrl,
+      notes: validated.data.notes,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(services.id, existing.id), eq(services.userId, userId)))
+    .returning();
+
+  if (!updated) {
+    return { ok: false as const, status: 404, error: "Service not found." };
+  }
+
+  return {
+    ok: true as const,
+    service: {
+      id: updated.id,
+      name: updated.name,
+      kind: updated.kind,
+      websiteUrl: updated.websiteUrl ?? null,
+      notes: updated.notes,
+      updatedAt: updated.updatedAt.toISOString(),
+    },
+  };
+}
+
+export async function deleteAgentService(
+  userId: string,
+  target: { id?: string; name?: string },
+) {
+  const found = await resolveServiceForUser(userId, target);
+  if (!found.ok) {
+    return found;
+  }
+
+  const db = getDb();
+  const usageRows = await db
+    .select({ projectId: stackEntries.projectId })
+    .from(stackEntries)
+    .where(eq(stackEntries.serviceId, found.service.id));
+
+  const entryCount = usageRows.length;
+  const projectCount = new Set(usageRows.map((r) => r.projectId)).size;
+  const guard = buildServiceDeletionGuard(
+    found.service.name,
+    entryCount,
+    projectCount,
+  );
+
+  if (!guard.canDelete) {
+    return { ok: false as const, status: 409, error: guard.reason };
+  }
+
+  const [deleted] = await db
+    .delete(services)
+    .where(and(eq(services.id, found.service.id), eq(services.userId, userId)))
+    .returning({ id: services.id, name: services.name });
+
+  if (!deleted) {
+    return { ok: false as const, status: 404, error: "Service not found." };
+  }
+
+  return {
+    ok: true as const,
+    deleted: { id: deleted.id, name: deleted.name },
+  };
+}
+
+export async function listAgentImportantDates(userId: string) {
+  const db = getDb();
+  const rows = await db
+    .select({
+      item: importantDates,
+      projectName: projects.name,
+      serviceName: services.name,
+    })
+    .from(importantDates)
+    .leftJoin(projects, eq(importantDates.projectId, projects.id))
+    .leftJoin(services, eq(importantDates.serviceId, services.id))
+    .where(eq(importantDates.userId, userId))
+    .orderBy(asc(importantDates.date), asc(importantDates.createdAt));
+
+  return rows.map((row) => ({
+    id: row.item.id,
+    type: row.item.type,
+    date: row.item.date,
+    note: row.item.note,
+    projectId: row.item.projectId ?? null,
+    projectName: row.projectName ?? null,
+    serviceId: row.item.serviceId ?? null,
+    serviceName: row.serviceName ?? null,
+  }));
+}
+
+export async function updateAgentImportantDate(
+  userId: string,
+  dateId: string,
+  rawPatch: unknown,
+) {
+  if (!isValidUuid(dateId)) {
+    return { ok: false as const, status: 422, error: "Invalid date ID." };
+  }
+  if (!rawPatch || typeof rawPatch !== "object" || Array.isArray(rawPatch)) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: "Update payload must be a JSON object.",
+    };
+  }
+
+  const db = getDb();
+  const existingRows = await db
+    .select()
+    .from(importantDates)
+    .where(
+      and(
+        eq(importantDates.id, dateId.trim()),
+        eq(importantDates.userId, userId),
+      ),
+    )
+    .limit(1);
+
+  const existing = existingRows[0];
+  if (!existing) {
+    return {
+      ok: false as const,
+      status: 404,
+      error: "Important date not found.",
+    };
+  }
+
+  const patch = rawPatch as Record<string, unknown>;
+
+  let resolvedProjectId = existing.projectId ?? "";
+  if (patch.projectId !== undefined) {
+    if (patch.projectId === null || patch.projectId === "") {
+      resolvedProjectId = "";
+    } else if (typeof patch.projectId === "string" && isValidUuid(patch.projectId)) {
+      const checkProj = await db
+        .select({ id: projects.id })
+        .from(projects)
+        .where(
+          and(
+            eq(projects.id, patch.projectId.trim()),
+            eq(projects.userId, userId),
+          ),
+        )
+        .limit(1);
+      if (!checkProj[0]) {
+        return {
+          ok: false as const,
+          status: 404,
+          error: "Linked project not found.",
+        };
+      }
+      resolvedProjectId = checkProj[0].id;
+    } else {
+      return { ok: false as const, status: 422, error: "Invalid projectId UUID." };
+    }
+  } else if (typeof patch.projectName === "string") {
+    const trimmedName = patch.projectName.trim();
+    if (!trimmedName) {
+      resolvedProjectId = "";
+    } else {
+      const needle = normalizeNameKey(trimmedName);
+      const userProjects = await db
+        .select({ id: projects.id, name: projects.name })
+        .from(projects)
+        .where(eq(projects.userId, userId));
+      const matched = userProjects.find((p) => normalizeNameKey(p.name) === needle);
+      if (!matched) {
+        return {
+          ok: false as const,
+          status: 404,
+          error: `Project "${trimmedName}" not found.`,
+        };
+      }
+      resolvedProjectId = matched.id;
+    }
+  }
+
+  let resolvedServiceId = existing.serviceId ?? "";
+  if (patch.serviceId !== undefined) {
+    if (patch.serviceId === null || patch.serviceId === "") {
+      resolvedServiceId = "";
+    } else if (typeof patch.serviceId === "string" && isValidUuid(patch.serviceId)) {
+      const checkSvc = await db
+        .select({ id: services.id })
+        .from(services)
+        .where(
+          and(
+            eq(services.id, patch.serviceId.trim()),
+            eq(services.userId, userId),
+          ),
+        )
+        .limit(1);
+      if (!checkSvc[0]) {
+        return {
+          ok: false as const,
+          status: 404,
+          error: "Linked service not found.",
+        };
+      }
+      resolvedServiceId = checkSvc[0].id;
+    } else {
+      return { ok: false as const, status: 422, error: "Invalid serviceId UUID." };
+    }
+  } else if (typeof patch.serviceName === "string") {
+    const trimmedSvc = patch.serviceName.trim();
+    if (!trimmedSvc) {
+      resolvedServiceId = "";
+    } else {
+      const norm = normalizeServiceName(trimmedSvc);
+      const matched = await db
+        .select({ id: services.id })
+        .from(services)
+        .where(and(eq(services.userId, userId), eq(services.normalizedName, norm)))
+        .limit(1);
+      if (!matched[0]) {
+        return {
+          ok: false as const,
+          status: 404,
+          error: `Service "${trimmedSvc}" not found.`,
+        };
+      }
+      resolvedServiceId = matched[0].id;
+    }
+  }
+
+  const validated = validateImportantDateInput({
+    type: patch.type !== undefined ? patch.type : existing.type,
+    date: patch.date !== undefined ? patch.date : existing.date,
+    note: patch.note !== undefined ? patch.note : existing.note,
+    projectId: resolvedProjectId,
+    serviceId: resolvedServiceId,
+  });
+
+  if (!validated.ok) {
+    return {
+      ok: false as const,
+      status: 422,
+      field: validated.field,
+      error: validated.error,
+    };
+  }
+
+  const [updated] = await db
+    .update(importantDates)
+    .set({
+      type: validated.data.type,
+      date: validated.data.date,
+      note: validated.data.note,
+      projectId: validated.data.projectId,
+      serviceId: validated.data.serviceId,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(importantDates.id, existing.id), eq(importantDates.userId, userId)))
+    .returning();
+
+  if (!updated) {
+    return {
+      ok: false as const,
+      status: 404,
+      error: "Important date not found.",
+    };
+  }
+
+  return {
+    ok: true as const,
+    date: {
+      id: updated.id,
+      type: updated.type,
+      date: updated.date,
+      note: updated.note,
+      projectId: updated.projectId ?? null,
+      serviceId: updated.serviceId ?? null,
+    },
+  };
+}
+
+export async function deleteAgentImportantDate(userId: string, dateId: string) {
+  if (!isValidUuid(dateId)) {
+    return { ok: false as const, status: 422, error: "Invalid date ID." };
+  }
+
+  const db = getDb();
+  const [deleted] = await db
+    .delete(importantDates)
+    .where(
+      and(
+        eq(importantDates.id, dateId.trim()),
+        eq(importantDates.userId, userId),
+      ),
+    )
+    .returning({ id: importantDates.id });
+
+  if (!deleted) {
+    return {
+      ok: false as const,
+      status: 404,
+      error: "Important date not found.",
+    };
+  }
+
+  return {
+    ok: true as const,
+    deleted: { id: deleted.id },
+  };
+}
+
 export const MCP_TOOL_DEFINITIONS = [
   {
     name: "list_projects",
@@ -752,6 +1597,152 @@ export const MCP_TOOL_DEFINITIONS = [
           items: { type: "object" },
           description: "Array of project upsert objects.",
         },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "update_project",
+    description:
+      "Edit an existing project's metadata (name, description, status, size, category, liveUrl, repoUrl, notes) identified by id or currentName.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Existing project UUID." },
+        currentName: {
+          type: "string",
+          description: "Current project name if id is omitted.",
+        },
+        name: { type: "string", description: "New project name." },
+        description: { type: "string" },
+        status: { type: "string", enum: [...PROJECT_STATUSES] },
+        size: { type: "string", enum: [...PROJECT_SIZES] },
+        category: { type: "string" },
+        liveUrl: { type: ["string", "null"] },
+        repoUrl: { type: ["string", "null"] },
+        notes: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "delete_project",
+    description:
+      "Permanently delete a project (and its project stack entries; shared services stay intact) by id or name.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Project UUID." },
+        name: { type: "string", description: "Project name if id is omitted." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "update_stack_entry",
+    description:
+      "Edit a specific project stack entry (layer, customLayerLabel, service, serviceKind, plan, state, notes) by entryId.",
+    inputSchema: {
+      type: "object",
+      required: ["entryId"],
+      properties: {
+        entryId: {
+          type: "string",
+          description: "Stack entry UUID returned by list_projects.",
+        },
+        layer: { type: "string", enum: [...STACK_LAYERS] },
+        customLayerLabel: { type: ["string", "null"] },
+        service: { type: "string" },
+        serviceKind: { type: "string", enum: [...SERVICE_KINDS] },
+        plan: { type: "string", enum: [...PLAN_TIERS] },
+        state: { type: "string", enum: [...STACK_ENTRY_STATES] },
+        notes: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "delete_stack_entry",
+    description: "Remove a stack entry from a project by its entryId.",
+    inputSchema: {
+      type: "object",
+      required: ["entryId"],
+      properties: {
+        entryId: { type: "string", description: "Stack entry UUID." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "update_service",
+    description:
+      "Edit a canonical service (rename, change kind, websiteUrl, or notes) by id or currentName.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Service UUID." },
+        currentName: {
+          type: "string",
+          description: "Current service name if id is omitted.",
+        },
+        name: { type: "string", description: "New service name." },
+        kind: { type: "string", enum: [...SERVICE_KINDS] },
+        websiteUrl: { type: ["string", "null"] },
+        notes: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "delete_service",
+    description:
+      "Delete an unused canonical service by id or name. Refuses with an error if any project stack entries still depend on it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Service UUID." },
+        name: { type: "string", description: "Service name if id is omitted." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "list_important_dates",
+    description:
+      "List all tracked domain expiry and plan review dates with their IDs and linked project/service names.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "update_important_date",
+    description: "Edit an existing important date reminder by dateId.",
+    inputSchema: {
+      type: "object",
+      required: ["dateId"],
+      properties: {
+        dateId: { type: "string", description: "Important date UUID." },
+        type: { type: "string", enum: [...IMPORTANT_DATE_TYPES] },
+        date: { type: "string", description: "YYYY-MM-DD" },
+        note: { type: "string" },
+        projectId: { type: ["string", "null"] },
+        projectName: { type: ["string", "null"] },
+        serviceId: { type: ["string", "null"] },
+        serviceName: { type: ["string", "null"] },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "delete_important_date",
+    description: "Delete an important date reminder by dateId.",
+    inputSchema: {
+      type: "object",
+      required: ["dateId"],
+      properties: {
+        dateId: { type: "string", description: "Important date UUID." },
       },
       additionalProperties: false,
     },
@@ -947,6 +1938,171 @@ export async function handleMcpJsonRpc(
             content: [
               { type: "text", text: JSON.stringify(bulkResult, null, 2) },
             ],
+          },
+        },
+      };
+    }
+
+    if (toolName === "update_project") {
+      const updated = await updateAgentProject(
+        userId,
+        {
+          id: typeof args.id === "string" ? args.id : undefined,
+          currentName:
+            typeof args.currentName === "string" ? args.currentName : undefined,
+        },
+        args,
+      );
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !updated.ok,
+            content: [{ type: "text", text: JSON.stringify(updated, null, 2) }],
+          },
+        },
+      };
+    }
+
+    if (toolName === "delete_project") {
+      const deleted = await deleteAgentProject(userId, {
+        id: typeof args.id === "string" ? args.id : undefined,
+        name: typeof args.name === "string" ? args.name : undefined,
+      });
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !deleted.ok,
+            content: [{ type: "text", text: JSON.stringify(deleted, null, 2) }],
+          },
+        },
+      };
+    }
+
+    if (toolName === "update_stack_entry") {
+      const entryId = typeof args.entryId === "string" ? args.entryId : "";
+      const updated = await updateAgentStackEntry(userId, entryId, args);
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !updated.ok,
+            content: [{ type: "text", text: JSON.stringify(updated, null, 2) }],
+          },
+        },
+      };
+    }
+
+    if (toolName === "delete_stack_entry") {
+      const entryId = typeof args.entryId === "string" ? args.entryId : "";
+      const deleted = await deleteAgentStackEntry(userId, entryId);
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !deleted.ok,
+            content: [{ type: "text", text: JSON.stringify(deleted, null, 2) }],
+          },
+        },
+      };
+    }
+
+    if (toolName === "update_service") {
+      const updated = await updateAgentService(
+        userId,
+        {
+          id: typeof args.id === "string" ? args.id : undefined,
+          currentName:
+            typeof args.currentName === "string" ? args.currentName : undefined,
+        },
+        args,
+      );
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !updated.ok,
+            content: [{ type: "text", text: JSON.stringify(updated, null, 2) }],
+          },
+        },
+      };
+    }
+
+    if (toolName === "delete_service") {
+      const deleted = await deleteAgentService(userId, {
+        id: typeof args.id === "string" ? args.id : undefined,
+        name: typeof args.name === "string" ? args.name : undefined,
+      });
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !deleted.ok,
+            content: [{ type: "text", text: JSON.stringify(deleted, null, 2) }],
+          },
+        },
+      };
+    }
+
+    if (toolName === "list_important_dates") {
+      const datesList = await listAgentImportantDates(userId);
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({ dates: datesList }, null, 2),
+              },
+            ],
+          },
+        },
+      };
+    }
+
+    if (toolName === "update_important_date") {
+      const dateId = typeof args.dateId === "string" ? args.dateId : "";
+      const updated = await updateAgentImportantDate(userId, dateId, args);
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !updated.ok,
+            content: [{ type: "text", text: JSON.stringify(updated, null, 2) }],
+          },
+        },
+      };
+    }
+
+    if (toolName === "delete_important_date") {
+      const dateId = typeof args.dateId === "string" ? args.dateId : "";
+      const deleted = await deleteAgentImportantDate(userId, dateId);
+      return {
+        status: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: !deleted.ok,
+            content: [{ type: "text", text: JSON.stringify(deleted, null, 2) }],
           },
         },
       };

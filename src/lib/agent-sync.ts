@@ -630,15 +630,15 @@ export function buildAgentSetupPrompt(
   const authToken = token?.trim() || "$SHIPYARD_TOKEN";
 
   return [
-    "Use my ShipYard ledger to sync any projects we build, discuss, or track.",
+    "Use my ShipYard ledger to create, read, edit, or clean up any projects we build, discuss, or track.",
     "",
     `1. ShipYard URL: ${baseUrl}`,
     `2. Auth Header: Authorization: Bearer ${authToken}`,
     `3. Prefer the ShipYard MCP server (${baseUrl}/api/mcp) if connected:`,
-    "   - Call list_services / list_projects first so you reuse existing canonical service names and project records.",
-    "   - Call upsert_project_stack for a single project or bulk_upsert_projects when syncing multiple projects at once.",
-    "   - Call add_important_date when setting up or logging domain renewals or free-tier plan review dates (YYYY-MM-DD).",
-    `4. HTTP fallback (if no MCP client is attached): POST ${baseUrl}/api/agent/projects/upsert (or /api/agent/projects/bulk-upsert for { projects: [...] }).`,
+    "   - Call list_services / list_projects / list_important_dates first so you reuse existing IDs and canonical service names.",
+    "   - Create or sync: upsert_project_stack, bulk_upsert_projects, or add_important_date.",
+    "   - Edit or delete: update_project / delete_project, update_stack_entry / delete_stack_entry, update_service / delete_service, update_important_date / delete_important_date (deleting a service is blocked while projects still depend on it).",
+    `4. HTTP fallback (if no MCP client is attached): POST ${baseUrl}/api/agent/projects/upsert (or /bulk-upsert), PATCH/DELETE /api/agent/projects/:id, /api/agent/stack/:entryId, /api/agent/services/:id, and /api/agent/dates/:id.`,
     "5. Detection & Safety Rules:",
     "   - Gather service/provider names (e.g. Neon, Cloudflare Workers, Vercel, Paystack, Resend, Better Auth, Sentry, PostHog) from repo files or our project context.",
     "   - NEVER include API keys, connection strings, passwords, JWTs, or secret tokens (ShipYard Secret Guard blocks and rejects any payload containing credentials).",
@@ -828,6 +828,222 @@ export function buildAgentOpenApiSpec(origin: string) {
           responses: {
             "200": { description: "Bulk sync summary" },
             "422": { description: "Validation or Secret Guard error" },
+          },
+        },
+      },
+      "/api/agent/projects/{projectId}": {
+        get: {
+          operationId: "getProject",
+          summary: "Get a single project and its stack entry IDs",
+          parameters: [
+            {
+              name: "projectId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": { description: "Project details" },
+            "404": { description: "Project not found" },
+          },
+        },
+        patch: {
+          operationId: "updateProject",
+          summary: "Edit an existing project's metadata",
+          parameters: [
+            {
+              name: "projectId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Project updated" },
+            "404": { description: "Project not found" },
+            "422": { description: "Validation or Secret Guard error" },
+          },
+        },
+        delete: {
+          operationId: "deleteProject",
+          summary: "Delete a project and its stack entries",
+          parameters: [
+            {
+              name: "projectId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": { description: "Project deleted" },
+            "404": { description: "Project not found" },
+          },
+        },
+      },
+      "/api/agent/stack/{entryId}": {
+        patch: {
+          operationId: "updateStackEntry",
+          summary: "Edit a specific stack entry on a project",
+          parameters: [
+            {
+              name: "entryId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Stack entry updated" },
+            "404": { description: "Stack entry not found" },
+            "422": { description: "Validation or Secret Guard error" },
+          },
+        },
+        delete: {
+          operationId: "deleteStackEntry",
+          summary: "Remove a stack entry from a project",
+          parameters: [
+            {
+              name: "entryId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": { description: "Stack entry deleted" },
+            "404": { description: "Stack entry not found" },
+          },
+        },
+      },
+      "/api/agent/services/{serviceId}": {
+        patch: {
+          operationId: "updateService",
+          summary: "Edit a canonical service",
+          parameters: [
+            {
+              name: "serviceId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Service updated" },
+            "404": { description: "Service not found" },
+            "409": { description: "Duplicate canonical service name" },
+            "422": { description: "Validation or Secret Guard error" },
+          },
+        },
+        delete: {
+          operationId: "deleteService",
+          summary: "Delete an unused canonical service (blocked if in use)",
+          parameters: [
+            {
+              name: "serviceId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": { description: "Service deleted" },
+            "404": { description: "Service not found" },
+            "409": { description: "Service still used by stack entries" },
+          },
+        },
+      },
+      "/api/agent/dates": {
+        get: {
+          operationId: "listImportantDates",
+          summary: "List tracked important dates",
+          responses: {
+            "200": { description: "Dates list" },
+            "401": { description: "Unauthorized" },
+          },
+        },
+        post: {
+          operationId: "addImportantDate",
+          summary: "Add an important date reminder",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/DateEntryInput" },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Date added" },
+            "422": { description: "Validation or Secret Guard error" },
+          },
+        },
+      },
+      "/api/agent/dates/{dateId}": {
+        patch: {
+          operationId: "updateImportantDate",
+          summary: "Edit an important date reminder",
+          parameters: [
+            {
+              name: "dateId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Date updated" },
+            "404": { description: "Date not found" },
+            "422": { description: "Validation or Secret Guard error" },
+          },
+        },
+        delete: {
+          operationId: "deleteImportantDate",
+          summary: "Delete an important date reminder",
+          parameters: [
+            {
+              name: "dateId",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": { description: "Date deleted" },
+            "404": { description: "Date not found" },
           },
         },
       },

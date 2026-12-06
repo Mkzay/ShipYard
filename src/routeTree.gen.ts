@@ -25,11 +25,16 @@ import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects
 import { Route as AppServicesIndexRouteImport } from './routes/_app/services/index'
 import { Route as AppServicesServiceIdRouteImport } from './routes/_app/services/$serviceId'
 import { Route as ApiAgentOpenapiDotjsonRouteImport } from './routes/api/agent/openapi[.]json'
-import { Route as ApiAgentServicesRouteImport } from './routes/api/agent/services'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiAgentDatesIndexRouteImport } from './routes/api/agent/dates/index'
+import { Route as ApiAgentDatesDateIdRouteImport } from './routes/api/agent/dates/$dateId'
 import { Route as ApiAgentProjectsIndexRouteImport } from './routes/api/agent/projects/index'
+import { Route as ApiAgentProjectsProjectIdRouteImport } from './routes/api/agent/projects/$projectId'
 import { Route as ApiAgentProjectsBulkUpsertRouteImport } from './routes/api/agent/projects/bulk-upsert'
 import { Route as ApiAgentProjectsUpsertRouteImport } from './routes/api/agent/projects/upsert'
+import { Route as ApiAgentServicesIndexRouteImport } from './routes/api/agent/services/index'
+import { Route as ApiAgentServicesServiceIdRouteImport } from './routes/api/agent/services/$serviceId'
+import { Route as ApiAgentStackEntryIdRouteImport } from './routes/api/agent/stack/$entryId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -109,14 +114,19 @@ const ApiAgentOpenapiDotjsonRoute = ApiAgentOpenapiDotjsonRouteImport.update({
   path: '/api/agent/openapi.json',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAgentServicesRoute = ApiAgentServicesRouteImport.update({
-  id: '/api/agent/services',
-  path: '/api/agent/services',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentDatesIndexRoute = ApiAgentDatesIndexRouteImport.update({
+  id: '/api/agent/dates/',
+  path: '/api/agent/dates/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentDatesDateIdRoute = ApiAgentDatesDateIdRouteImport.update({
+  id: '/api/agent/dates/$dateId',
+  path: '/api/agent/dates/$dateId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAgentProjectsIndexRoute = ApiAgentProjectsIndexRouteImport.update({
@@ -124,6 +134,12 @@ const ApiAgentProjectsIndexRoute = ApiAgentProjectsIndexRouteImport.update({
   path: '/api/agent/projects/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentProjectsProjectIdRoute =
+  ApiAgentProjectsProjectIdRouteImport.update({
+    id: '/api/agent/projects/$projectId',
+    path: '/api/agent/projects/$projectId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAgentProjectsBulkUpsertRoute =
   ApiAgentProjectsBulkUpsertRouteImport.update({
     id: '/api/agent/projects/bulk-upsert',
@@ -133,6 +149,22 @@ const ApiAgentProjectsBulkUpsertRoute =
 const ApiAgentProjectsUpsertRoute = ApiAgentProjectsUpsertRouteImport.update({
   id: '/api/agent/projects/upsert',
   path: '/api/agent/projects/upsert',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentServicesIndexRoute = ApiAgentServicesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ApiAgentServicesRoute,
+} as any)
+const ApiAgentServicesServiceIdRoute =
+  ApiAgentServicesServiceIdRouteImport.update({
+    id: '/$serviceId',
+    path: '/$serviceId',
+    getParentRoute: () => ApiAgentServicesRoute,
+  } as any)
+const ApiAgentStackEntryIdRoute = ApiAgentStackEntryIdRouteImport.update({
+  id: '/api/agent/stack/$entryId',
+  path: '/api/agent/stack/$entryId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -149,13 +181,18 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/services/$serviceId': typeof AppServicesServiceIdRoute
   '/api/agent/openapi.json': typeof ApiAgentOpenapiDotjsonRoute
-  '/api/agent/services': typeof ApiAgentServicesRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/projects/': typeof AppProjectsIndexRoute
   '/services/': typeof AppServicesIndexRoute
+  '/api/agent/dates/$dateId': typeof ApiAgentDatesDateIdRoute
+  '/api/agent/projects/$projectId': typeof ApiAgentProjectsProjectIdRoute
   '/api/agent/projects/bulk-upsert': typeof ApiAgentProjectsBulkUpsertRoute
   '/api/agent/projects/upsert': typeof ApiAgentProjectsUpsertRoute
+  '/api/agent/services/$serviceId': typeof ApiAgentServicesServiceIdRoute
+  '/api/agent/stack/$entryId': typeof ApiAgentStackEntryIdRoute
+  '/api/agent/dates/': typeof ApiAgentDatesIndexRoute
   '/api/agent/projects/': typeof ApiAgentProjectsIndexRoute
+  '/api/agent/services/': typeof ApiAgentServicesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -170,13 +207,18 @@ export interface FileRoutesByTo {
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/services/$serviceId': typeof AppServicesServiceIdRoute
   '/api/agent/openapi.json': typeof ApiAgentOpenapiDotjsonRoute
-  '/api/agent/services': typeof ApiAgentServicesRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/projects': typeof AppProjectsIndexRoute
   '/services': typeof AppServicesIndexRoute
+  '/api/agent/dates/$dateId': typeof ApiAgentDatesDateIdRoute
+  '/api/agent/projects/$projectId': typeof ApiAgentProjectsProjectIdRoute
   '/api/agent/projects/bulk-upsert': typeof ApiAgentProjectsBulkUpsertRoute
   '/api/agent/projects/upsert': typeof ApiAgentProjectsUpsertRoute
+  '/api/agent/services/$serviceId': typeof ApiAgentServicesServiceIdRoute
+  '/api/agent/stack/$entryId': typeof ApiAgentStackEntryIdRoute
+  '/api/agent/dates': typeof ApiAgentDatesIndexRoute
   '/api/agent/projects': typeof ApiAgentProjectsIndexRoute
+  '/api/agent/services': typeof ApiAgentServicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -194,13 +236,18 @@ export interface FileRoutesById {
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/services/$serviceId': typeof AppServicesServiceIdRoute
   '/api/agent/openapi.json': typeof ApiAgentOpenapiDotjsonRoute
-  '/api/agent/services': typeof ApiAgentServicesRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
   '/_app/services/': typeof AppServicesIndexRoute
+  '/api/agent/dates/$dateId': typeof ApiAgentDatesDateIdRoute
+  '/api/agent/projects/$projectId': typeof ApiAgentProjectsProjectIdRoute
   '/api/agent/projects/bulk-upsert': typeof ApiAgentProjectsBulkUpsertRoute
   '/api/agent/projects/upsert': typeof ApiAgentProjectsUpsertRoute
+  '/api/agent/services/$serviceId': typeof ApiAgentServicesServiceIdRoute
+  '/api/agent/stack/$entryId': typeof ApiAgentStackEntryIdRoute
+  '/api/agent/dates/': typeof ApiAgentDatesIndexRoute
   '/api/agent/projects/': typeof ApiAgentProjectsIndexRoute
+  '/api/agent/services/': typeof ApiAgentServicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -217,13 +264,18 @@ export interface FileRouteTypes {
     | '/projects/$projectId'
     | '/services/$serviceId'
     | '/api/agent/openapi.json'
-    | '/api/agent/services'
     | '/api/auth/$'
     | '/projects/'
     | '/services/'
+    | '/api/agent/dates/$dateId'
+    | '/api/agent/projects/$projectId'
     | '/api/agent/projects/bulk-upsert'
     | '/api/agent/projects/upsert'
+    | '/api/agent/services/$serviceId'
+    | '/api/agent/stack/$entryId'
+    | '/api/agent/dates/'
     | '/api/agent/projects/'
+    | '/api/agent/services/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -238,13 +290,18 @@ export interface FileRouteTypes {
     | '/projects/$projectId'
     | '/services/$serviceId'
     | '/api/agent/openapi.json'
-    | '/api/agent/services'
     | '/api/auth/$'
     | '/projects'
     | '/services'
+    | '/api/agent/dates/$dateId'
+    | '/api/agent/projects/$projectId'
     | '/api/agent/projects/bulk-upsert'
     | '/api/agent/projects/upsert'
+    | '/api/agent/services/$serviceId'
+    | '/api/agent/stack/$entryId'
+    | '/api/agent/dates'
     | '/api/agent/projects'
+    | '/api/agent/services'
   id:
     | '__root__'
     | '/'
@@ -261,13 +318,18 @@ export interface FileRouteTypes {
     | '/_app/projects/$projectId'
     | '/_app/services/$serviceId'
     | '/api/agent/openapi.json'
-    | '/api/agent/services'
     | '/api/auth/$'
     | '/_app/projects/'
     | '/_app/services/'
+    | '/api/agent/dates/$dateId'
+    | '/api/agent/projects/$projectId'
     | '/api/agent/projects/bulk-upsert'
     | '/api/agent/projects/upsert'
+    | '/api/agent/services/$serviceId'
+    | '/api/agent/stack/$entryId'
+    | '/api/agent/dates/'
     | '/api/agent/projects/'
+    | '/api/agent/services/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -277,10 +339,13 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiAgentOpenapiDotjsonRoute: typeof ApiAgentOpenapiDotjsonRoute
-  ApiAgentServicesRoute: typeof ApiAgentServicesRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiAgentDatesDateIdRoute: typeof ApiAgentDatesDateIdRoute
+  ApiAgentProjectsProjectIdRoute: typeof ApiAgentProjectsProjectIdRoute
   ApiAgentProjectsBulkUpsertRoute: typeof ApiAgentProjectsBulkUpsertRoute
   ApiAgentProjectsUpsertRoute: typeof ApiAgentProjectsUpsertRoute
+  ApiAgentStackEntryIdRoute: typeof ApiAgentStackEntryIdRoute
+  ApiAgentDatesIndexRoute: typeof ApiAgentDatesIndexRoute
   ApiAgentProjectsIndexRoute: typeof ApiAgentProjectsIndexRoute
 }
 
@@ -398,13 +463,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAgentOpenapiDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/agent/services': {
-      id: '/api/agent/services'
-      path: '/api/agent/services'
-      fullPath: '/api/agent/services'
-      preLoaderRoute: typeof ApiAgentServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -412,11 +470,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent/dates/': {
+      id: '/api/agent/dates/'
+      path: '/api/agent/dates'
+      fullPath: '/api/agent/dates/'
+      preLoaderRoute: typeof ApiAgentDatesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent/dates/$dateId': {
+      id: '/api/agent/dates/$dateId'
+      path: '/api/agent/dates/$dateId'
+      fullPath: '/api/agent/dates/$dateId'
+      preLoaderRoute: typeof ApiAgentDatesDateIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/agent/projects/': {
       id: '/api/agent/projects/'
       path: '/api/agent/projects'
       fullPath: '/api/agent/projects/'
       preLoaderRoute: typeof ApiAgentProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent/projects/$projectId': {
+      id: '/api/agent/projects/$projectId'
+      path: '/api/agent/projects/$projectId'
+      fullPath: '/api/agent/projects/$projectId'
+      preLoaderRoute: typeof ApiAgentProjectsProjectIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/agent/projects/bulk-upsert': {
@@ -431,6 +510,27 @@ declare module '@tanstack/react-router' {
       path: '/api/agent/projects/upsert'
       fullPath: '/api/agent/projects/upsert'
       preLoaderRoute: typeof ApiAgentProjectsUpsertRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent/services/': {
+      id: '/api/agent/services/'
+      path: '/'
+      fullPath: '/api/agent/services/'
+      preLoaderRoute: typeof ApiAgentServicesIndexRouteImport
+      parentRoute: typeof ApiAgentServicesRoute
+    }
+    '/api/agent/services/$serviceId': {
+      id: '/api/agent/services/$serviceId'
+      path: '/$serviceId'
+      fullPath: '/api/agent/services/$serviceId'
+      preLoaderRoute: typeof ApiAgentServicesServiceIdRouteImport
+      parentRoute: typeof ApiAgentServicesRoute
+    }
+    '/api/agent/stack/$entryId': {
+      id: '/api/agent/stack/$entryId'
+      path: '/api/agent/stack/$entryId'
+      fullPath: '/api/agent/stack/$entryId'
+      preLoaderRoute: typeof ApiAgentStackEntryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -479,10 +579,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApiAgentOpenapiDotjsonRoute: ApiAgentOpenapiDotjsonRoute,
-  ApiAgentServicesRoute: ApiAgentServicesRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiAgentDatesDateIdRoute: ApiAgentDatesDateIdRoute,
+  ApiAgentProjectsProjectIdRoute: ApiAgentProjectsProjectIdRoute,
   ApiAgentProjectsBulkUpsertRoute: ApiAgentProjectsBulkUpsertRoute,
   ApiAgentProjectsUpsertRoute: ApiAgentProjectsUpsertRoute,
+  ApiAgentStackEntryIdRoute: ApiAgentStackEntryIdRoute,
+  ApiAgentDatesIndexRoute: ApiAgentDatesIndexRoute,
   ApiAgentProjectsIndexRoute: ApiAgentProjectsIndexRoute,
 }
 export const routeTree = rootRouteImport

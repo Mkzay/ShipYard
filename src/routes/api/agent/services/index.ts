@@ -14,7 +14,7 @@ function jsonNoStore(status: number, body: unknown): Response {
   });
 }
 
-export const Route = createFileRoute("/api/agent/services")({
+export const Route = createFileRoute("/api/agent/services/")({
   server: {
     handlers: {
       GET: async ({ request }) => {
