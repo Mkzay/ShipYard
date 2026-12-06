@@ -1,94 +1,159 @@
-@import "@fontsource/bricolage-grotesque/500.css";
-@import "@fontsource/bricolage-grotesque/600.css";
-@import "@fontsource/bricolage-grotesque/700.css";
-@import "@fontsource/bricolage-grotesque/800.css";
-@import "@fontsource/plus-jakarta-sans/400.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/plus-jakarta-sans/700.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/fraunces/500.css";
+@import "@fontsource/fraunces/700.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
+@import "@fontsource/dm-mono/400.css";
+@import "@fontsource/dm-mono/500.css";
 
 @import "tailwindcss";
 
 :root {
-  --sy-canvas: #F5F7FC;
-  --sy-surface: #FFFFFF;
-  --sy-well: #ECEFF8;
-  --sy-border: #D7DFEF;
-  --sy-border-strong: #B2C0DF;
-  --sy-ink: #0F1329;
-  --sy-ink-muted: #4A5278;
+  /* Concept C ("Harbor Control") Surfaces */
+  --paper: #F6F1E7;
+  --card: #FFFDF8;
+  --tan: #EFE8D8;
+  --map-bg: #FBF7EE;
+  --map-dot: #E3D9C3;
+  --sky: #CFE3EC;
+  --hills: #B7D3DD;
+  --highlight: #FFF3DC;
 
-  --sy-primary: #3E3BD1;
-  --sy-primary-hover: #302DB3;
-  --sy-primary-deep: #272496;
-  --sy-primary-soft: #EDEDFE;
-  --sy-on-primary: #FFFFFF;
+  /* Lines */
+  --border: #DDD3BF;
+  --border-in: #D9CDB4;
+  --line-soft: #CBBFA5;
+  --line-ghost: #B9AD93;
 
-  --sy-citrus: #E85A14;
-  --sy-citrus-deep: #C94608;
-  --sy-citrus-ink: #B23B05;
-  --sy-citrus-soft: #FFF1E8;
+  /* Text */
+  --ink: #1E2A38;
+  --ink-2: #4B5A6B;
+  --muted: #5B6B7C;
 
-  --sy-live: #0A7C52;
-  --sy-live-soft: #E5F7EF;
+  /* Brand & Maritime Palette */
+  --navy: #1F3A5F;
+  --sea: #3E7CB1;
+  --sea-deep: #2F6699;
+  --sea-light: #5B95C4;
+  --coral: #E8604C;
+  --sun: #F2B84B;
+  --sage: #6FA287;
+  --stone: #B9B09E;
+  --mist: #7FB2D8;
 
-  --sy-warning: #945808;
-  --sy-warning-soft: #FEF4E2;
+  /* Status Tints & Ink */
+  --sage-tint: #E3EFE8;
+  --sage-ink: #24523B;
+  --sun-ink: #4A3300;
+  --coral-tint: #FDECE9;
+  --coral-ink: #B53B28;
 
-  --sy-danger: #B82534;
-  --sy-danger-soft: #FDECEF;
+  /* Semantic Aliases for Tailwind Utilities */
+  --sy-canvas: var(--paper);
+  --sy-surface: var(--card);
+  --sy-well: var(--tan);
+  --sy-border: var(--border);
+  --sy-border-strong: var(--border-in);
+  --sy-ink: var(--ink);
+  --sy-ink-muted: var(--muted);
 
-  --sy-grid-line: rgba(62, 59, 209, 0.055);
-  --sy-glow-indigo: rgba(62, 59, 209, 0.09);
-  --sy-glow-citrus: rgba(232, 90, 20, 0.07);
-  --sy-inner-highlight: rgba(255, 255, 255, 0.92);
-  --sy-shadow-card: rgba(15, 19, 41, 0.08);
-  --sy-shadow-popover: rgba(15, 19, 41, 0.16);
-  --sy-primary-shadow: rgba(62, 59, 209, 0.34);
+  --sy-primary: var(--navy);
+  --sy-primary-hover: #172E4D;
+  --sy-primary-deep: #11233B;
+  --sy-primary-soft: #E5EDF6;
+  --sy-on-primary: #FFFDF8;
+
+  --sy-citrus: var(--coral);
+  --sy-citrus-deep: #D64D39;
+  --sy-citrus-ink: var(--coral-ink);
+  --sy-citrus-soft: var(--coral-tint);
+
+  --sy-live: var(--sage-ink);
+  --sy-live-soft: var(--sage-tint);
+
+  --sy-warning: #8C5B00;
+  --sy-warning-soft: #FDF3DF;
+
+  --sy-danger: #B93838;
+  --sy-danger-soft: #FDECEC;
+
+  --sy-shadow-card: rgba(31, 58, 95, 0.08);
+  --sy-shadow-popover: rgba(31, 58, 95, 0.16);
+  --sy-primary-shadow: rgba(31, 58, 95, 0.25);
+  --sy-coral-shadow: rgba(232, 96, 76, 0.28);
 
   --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-snappy: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 :root[data-theme="dark"] {
-  --sy-canvas: #090C18;
-  --sy-surface: #121629;
-  --sy-well: #1B213D;
-  --sy-border: #293257;
-  --sy-border-strong: #3D497A;
-  --sy-ink: #F3F5FF;
-  --sy-ink-muted: #A2ACDA;
+  --paper: #0E1724;
+  --card: #152336;
+  --tan: #1C2F47;
+  --map-bg: #121F30;
+  --map-dot: #2A415E;
+  --sky: #19324D;
+  --hills: #244568;
+  --highlight: #2C261F;
 
-  --sy-primary: #747CFF;
-  --sy-primary-hover: #8D94FF;
-  --sy-primary-deep: #525AF0;
-  --sy-primary-soft: #222854;
-  --sy-on-primary: #090C18;
+  --border: #273D59;
+  --border-in: #365074;
+  --line-soft: #415B80;
+  --line-ghost: #344B6C;
 
-  --sy-citrus: #FF8540;
-  --sy-citrus-deep: #E5651E;
-  --sy-citrus-ink: #FFA470;
-  --sy-citrus-soft: #382016;
+  --ink: #F4EFE6;
+  --ink-2: #C2D0DF;
+  --muted: #98ABC0;
 
-  --sy-live: #34D399;
-  --sy-live-soft: #103227;
+  --navy: #142844;
+  --sea: #5D9AD0;
+  --sea-deep: #285685;
+  --sea-light: #4A82B8;
+  --coral: #F0725E;
+  --sun: #F5C45E;
+  --sage: #6FB892;
+  --stone: #8C8578;
+  --mist: #7FB2D8;
 
-  --sy-warning: #FBBF24;
-  --sy-warning-soft: #362811;
+  --sage-tint: #163326;
+  --sage-ink: #8EE0B5;
+  --sun-ink: #2A1D00;
+  --coral-tint: #381F1C;
+  --coral-ink: #FF9A8A;
 
-  --sy-danger: #FB7185;
-  --sy-danger-soft: #3B1722;
+  --sy-canvas: var(--paper);
+  --sy-surface: var(--card);
+  --sy-well: var(--tan);
+  --sy-border: var(--border);
+  --sy-border-strong: var(--border-in);
+  --sy-ink: var(--ink);
+  --sy-ink-muted: var(--muted);
 
-  --sy-grid-line: rgba(116, 124, 255, 0.08);
-  --sy-glow-indigo: rgba(116, 124, 255, 0.14);
-  --sy-glow-citrus: rgba(255, 133, 64, 0.1);
-  --sy-inner-highlight: rgba(160, 172, 255, 0.12);
-  --sy-shadow-card: rgba(0, 0, 0, 0.45);
+  --sy-primary: #4A82B8;
+  --sy-primary-hover: #5E95CA;
+  --sy-primary-deep: #3A6B9C;
+  --sy-primary-soft: #1B3350;
+  --sy-on-primary: #FFFDF8;
+
+  --sy-citrus: var(--coral);
+  --sy-citrus-deep: #DF5B47;
+  --sy-citrus-ink: var(--coral-ink);
+  --sy-citrus-soft: var(--coral-tint);
+
+  --sy-live: var(--sage-ink);
+  --sy-live-soft: var(--sage-tint);
+
+  --sy-warning: #F5C45E;
+  --sy-warning-soft: #362912;
+
+  --sy-danger: #F87171;
+  --sy-danger-soft: #3A1A1F;
+
+  --sy-shadow-card: rgba(0, 0, 0, 0.42);
   --sy-shadow-popover: rgba(0, 0, 0, 0.65);
-  --sy-primary-shadow: rgba(116, 124, 255, 0.34);
+  --sy-primary-shadow: rgba(0, 0, 0, 0.45);
+  --sy-coral-shadow: rgba(240, 114, 94, 0.25);
 }
 
 @theme inline {
@@ -123,16 +188,16 @@
   --color-danger: var(--sy-danger);
   --color-danger-soft: var(--sy-danger-soft);
 
-  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-serif: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    background-color: var(--sy-canvas);
-    color: var(--sy-ink);
+    background-color: var(--paper);
+    color: var(--ink);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -145,7 +210,7 @@
   .font-serif,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    font-variation-settings: "opsz" 32;
   }
 
   button,
@@ -184,54 +249,106 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Warm paper canvas for Harbor Control */
 .blueprint-grid {
-  background-image:
-    linear-gradient(to right, var(--sy-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--sy-grid-line) 1px, transparent 1px),
-    radial-gradient(ellipse 65% 42% at 10% 0%, var(--sy-glow-indigo), transparent 70%),
-    radial-gradient(ellipse 48% 36% at 92% 4%, var(--sy-glow-citrus), transparent 70%);
-  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+  background-color: var(--paper);
 }
 
-.surface-card {
-  background-color: var(--sy-surface);
-  border: 1px solid var(--sy-border);
-  box-shadow:
-    0 1px 0 0 var(--sy-inner-highlight) inset,
-    0 12px 28px -18px var(--sy-shadow-card);
+/* Stack map 24px warm dot grid */
+.harbor-dot-grid {
+  background-color: var(--map-bg);
+  background-image: radial-gradient(var(--map-dot) 1.35px, transparent 1.35px);
+  background-size: 24px 24px;
+}
+
+.surface-card,
+.harbor-panel {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 26px -20px var(--sy-shadow-card);
+}
+
+.harbor-panel-interactive {
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.harbor-panel-interactive:hover {
+  border-color: var(--coral);
 }
 
 .surface-popover {
-  background-color: var(--sy-surface);
-  border: 1px solid var(--sy-border-strong);
-  box-shadow:
-    0 1px 0 0 var(--sy-inner-highlight) inset,
-    0 20px 44px -16px var(--sy-shadow-popover);
+  background-color: var(--card);
+  border: 1.5px solid var(--border-in);
+  box-shadow: 0 20px 44px -16px var(--sy-shadow-popover);
 }
 
-.btn-primary {
-  background: linear-gradient(180deg, var(--sy-primary) 0%, var(--sy-primary-hover) 100%);
-  color: var(--sy-on-primary);
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.22) inset,
-    0 8px 18px -10px var(--sy-primary-shadow);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--sy-primary-hover) 0%, var(--sy-primary-deep) 100%);
-}
-
+/* Buttons matching Concept C hierarchy */
+.btn-coral,
 .btn-citrus {
-  background: linear-gradient(180deg, var(--sy-citrus) 0%, var(--sy-citrus-deep) 100%);
-  color: #FFFFFF;
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.24) inset,
-    0 8px 18px -10px rgba(232, 90, 20, 0.4);
+  background-color: var(--coral);
+  color: #FFFDF8;
+  box-shadow: 0 8px 18px -10px var(--sy-coral-shadow);
+  transition: transform 200ms var(--ease-out-snappy), background-color 180ms ease, box-shadow 200ms ease;
+}
+
+.btn-coral:hover:not(:disabled),
+.btn-citrus:hover:not(:disabled) {
+  background-color: var(--sy-citrus-deep);
+  transform: translateY(-2px);
+}
+
+.btn-navy,
+.btn-primary {
+  background-color: var(--navy);
+  color: #FFFDF8;
+  box-shadow: 0 8px 18px -10px var(--sy-primary-shadow);
+  transition: transform 200ms var(--ease-out-snappy), background-color 180ms ease, box-shadow 200ms ease;
+}
+
+.btn-navy:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  background-color: #172E4D;
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  border: 1.5px solid var(--sy-primary);
+  color: var(--sy-primary);
+  transition: transform 200ms var(--ease-out-snappy), background-color 180ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--sy-primary-soft);
+  transform: translateY(-2px);
+}
+
+.btn-tertiary {
+  background-color: var(--card);
+  border: 1.5px solid var(--line-soft);
+  color: var(--ink);
+  transition: transform 200ms var(--ease-out-snappy), border-color 180ms ease;
+}
+
+.btn-tertiary:hover:not(:disabled) {
+  border-color: var(--navy);
+  transform: translateY(-2px);
+}
+
+.btn-sun {
+  background-color: var(--sun);
+  color: var(--sun-ink);
+  transition: transform 200ms var(--ease-out-snappy), filter 180ms ease;
+}
+
+.btn-sun:hover:not(:disabled) {
+  filter: brightness(0.96);
+  transform: translateY(-2px);
 }
 
 .tactile-press {
   transition:
-    transform 140ms var(--ease-out-snappy),
+    transform 180ms var(--ease-out-snappy),
     background-color 150ms ease,
     border-color 150ms ease,
     box-shadow 150ms ease,
@@ -245,16 +362,40 @@
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
     transition:
-      transform 180ms var(--ease-out-snappy),
-      border-color 180ms ease,
-      box-shadow 180ms ease;
+      transform 200ms var(--ease-out-snappy),
+      border-color 200ms ease,
+      box-shadow 200ms ease;
   }
 
   .hover-lift:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
 }
 
+/* Skeleton shimmer */
+.harbor-skeleton {
+  background: linear-gradient(90deg, var(--tan) 25%, #F8F3E8 50%, var(--tan) 75%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+}
+
+:root[data-theme="dark"] .harbor-skeleton {
+  background: linear-gradient(90deg, var(--tan) 25%, #263E5C 50%, var(--tan) 75%);
+  background-size: 200% 100%;
+}
+
+.harbor-skeleton-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 253, 248, 0.14) 25%,
+    rgba(255, 253, 248, 0.28) 50%,
+    rgba(255, 253, 248, 0.14) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 8px;
+}
+
+/* Concept C Entrance & Interaction Animations */
 @keyframes popoverEnter {
   from {
     opacity: 0;
@@ -268,18 +409,230 @@
 
 .popover-enter {
   transform-origin: top center;
-  animation: popoverEnter 160ms var(--ease-out-snappy) forwards;
+  animation: popoverEnter 180ms var(--ease-out-snappy) forwards;
 }
 
-@keyframes signalFlow {
+@keyframes syUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
   to {
-    stroke-dashoffset: -24;
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.signal-flow {
-  stroke-dasharray: 5 7;
-  animation: signalFlow 1.5s linear infinite;
+.animate-harbor-up {
+  animation: syUp 500ms ease both;
+}
+
+@keyframes syGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-harbor-grow {
+  transform-origin: left center;
+  animation: syGrow 950ms var(--ease-out-snappy) both;
+}
+
+@keyframes syRingDraw {
+  from {
+    stroke-dashoffset: var(--ring-circumference, 302);
+  }
+  to {
+    stroke-dashoffset: var(--ring-offset, 120);
+  }
+}
+
+.animate-harbor-ring {
+  animation: syRingDraw 1.6s var(--ease-out-snappy) both;
+}
+
+@keyframes syNodeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-harbor-node {
+  animation: syNodeIn 500ms var(--ease-out-snappy) both;
+}
+
+@keyframes sySwap {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-harbor-swap {
+  animation: sySwap 350ms var(--ease-out-snappy) both;
+}
+
+/* Infinite animations — strictly wrapped in prefers-reduced-motion: no-preference */
+@keyframes syDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes syWaveX {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-120px);
+  }
+}
+
+@keyframes syBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(3px) rotate(-0.8deg);
+  }
+}
+
+@keyframes syDrift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(12px);
+  }
+}
+
+@keyframes syBeam {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes syLift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes syPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.88;
+  }
+}
+
+@keyframes syShim {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes sySail {
+  0% {
+    transform: translateX(-14px);
+  }
+  100% {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes syTicker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal-flow,
+  .animate-harbor-dash {
+    stroke-dasharray: 5 7;
+    animation: syDash 2.3s linear infinite;
+  }
+
+  .animate-wave-front {
+    animation: syWaveX 3s linear infinite;
+  }
+
+  .animate-wave-back {
+    animation: syWaveX 5s linear infinite;
+  }
+
+  .animate-ship-bob {
+    transform-origin: center bottom;
+    animation: syBob 5s ease-in-out infinite;
+  }
+
+  .animate-ship-bob-fast {
+    transform-origin: center bottom;
+    animation: syBob 2.4s ease-in-out infinite;
+  }
+
+  .animate-ship-sail {
+    animation: sySail 6s ease-in-out infinite alternate;
+  }
+
+  .animate-cloud-drift {
+    animation: syDrift 9s ease-in-out infinite alternate;
+  }
+
+  .animate-lighthouse-beam {
+    animation: syBeam 3s ease-in-out infinite;
+  }
+
+  .animate-crane-lift {
+    animation: syLift 3.5s ease-in-out infinite;
+  }
+
+  .animate-node-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: syPulse 3s ease-in-out infinite;
+  }
+
+  .animate-harbor-shim {
+    animation: syShim 1.8s linear infinite;
+  }
+
+  .animate-harbor-ticker {
+    animation: syTicker 28s linear infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

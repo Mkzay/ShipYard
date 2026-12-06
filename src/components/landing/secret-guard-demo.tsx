@@ -34,30 +34,30 @@ export function SecretGuardDemo() {
   return (
     <section
       id="security"
-      className="border-y border-border bg-surface/75 py-16 md:py-20"
+      className="mx-auto w-full max-w-[1180px] px-5 pt-12 pb-8 md:px-8"
     >
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-5 md:grid-cols-12 md:px-8">
+      <div className="harbor-panel grid grid-cols-1 gap-8 rounded-[20px] p-6 md:grid-cols-12 md:p-8">
         <div className="md:col-span-5">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
-            <ShieldCheck size={15} weight="bold" aria-hidden="true" />
-            <span>Zero-credentials policy</span>
+          <div className="inline-flex items-center gap-2 rounded-full bg-[var(--sage-tint)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--sage-ink)]">
+            <ShieldCheck size={14} weight="bold" aria-hidden="true" />
+            <span>Zero credentials policy</span>
           </div>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink">
+          <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Safe by default, even when you move fast.
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-            ShipYard never creates columns for keys or connection strings. Every
+            Shipyard never creates columns for keys or connection strings. Every
             free-text field runs through a built-in secret guard before saving so
             accidental pastes are blocked immediately.
           </p>
         </div>
 
         <div className="md:col-span-7">
-          <div className="surface-card rounded-2xl p-5">
+          <div className="rounded-[16px] border border-border bg-canvas/70 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor={inputId}
-                className="text-sm font-semibold text-ink"
+                className="text-xs font-semibold text-ink"
               >
                 Try pasting a project note
               </label>
@@ -67,7 +67,7 @@ export function SecretGuardDemo() {
                     key={sample.label}
                     type="button"
                     onClick={() => setText(sample.value)}
-                    className="tactile-press rounded-lg border border-border bg-well px-2.5 py-1 text-xs font-semibold text-ink-muted hover:border-primary/50 hover:text-primary"
+                    className="tactile-press rounded-[8px] border border-border bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-ink-muted hover:border-citrus hover:text-ink"
                   >
                     {sample.label}
                   </button>
@@ -81,18 +81,18 @@ export function SecretGuardDemo() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Write a stack note or test pasting a secret..."
-              className={`mt-3 w-full rounded-xl border bg-well/65 px-3.5 py-2.5 font-mono text-xs text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
+              className={`mt-3 w-full rounded-[12px] border-[1.5px] bg-surface px-3.5 py-2.5 font-mono text-xs text-ink placeholder:text-ink-muted/70 focus:outline-none ${
                 result.blocked
-                  ? "border-danger focus:ring-danger/25"
-                  : "border-border-strong focus:border-primary focus:ring-primary/20"
+                  ? "border-danger"
+                  : "border-[var(--border-in)] focus:border-[var(--coral)]"
               }`}
             />
 
             <div
-              className={`mt-3 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+              className={`mt-3 flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs leading-relaxed ${
                 result.blocked
-                  ? "border-danger/30 bg-danger-soft/60"
-                  : "border-live/30 bg-live-soft/60"
+                  ? "border-danger/30 bg-danger-soft/75"
+                  : "border-[#6FA287]/40 bg-[var(--sage-tint)]/75"
               }`}
             >
               {result.blocked ? (
@@ -115,11 +115,13 @@ export function SecretGuardDemo() {
                   <CheckCircle
                     size={16}
                     weight="bold"
-                    className="mt-0.5 shrink-0 text-live"
+                    className="mt-0.5 shrink-0 text-[var(--sage-ink)]"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-bold text-live">Safe to save</p>
+                    <p className="font-bold text-[var(--sage-ink)]">
+                      Safe to save
+                    </p>
                     <p className="text-ink-muted">
                       No API keys, connection strings, or private tokens found.
                     </p>

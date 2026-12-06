@@ -58,8 +58,8 @@ function ServiceDetailPage() {
 
   if (!service) {
     return (
-      <div className="mx-auto max-w-2xl rounded-lg border border-border bg-surface p-8 text-center">
-        <h2 className="font-serif text-xl font-medium text-ink">
+      <div className="mx-auto max-w-2xl harbor-panel rounded-[20px] p-8 text-center">
+        <h2 className="font-display text-xl font-bold text-ink">
           Service not found
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
@@ -68,7 +68,7 @@ function ServiceDetailPage() {
         </p>
         <Link
           to="/services"
-          className="tactile-press mt-5 inline-flex items-center gap-1.5 rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover"
+          className="btn-coral tactile-press mt-5 inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-sm font-semibold"
         >
           <ArrowLeft size={15} weight="regular" aria-hidden="true" />
           <span>Back to services</span>
@@ -78,7 +78,7 @@ function ServiceDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-[1160px] space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/services"
@@ -109,7 +109,7 @@ function ServiceDetailPage() {
       </div>
 
       {/* Header & blast-radius summary */}
-      <section className="rounded-lg border border-border bg-surface p-6">
+      <section className="harbor-panel rounded-[20px] p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center rounded-full border border-forest/25 bg-forest-soft px-2.5 py-0.5 text-[11px] font-medium text-forest">
             {SERVICE_KIND_LABELS[service.kind]}

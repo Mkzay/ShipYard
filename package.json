@@ -17,9 +17,9 @@
     "seed:owner": "tsx src/db/seed-owner.ts"
   },
   "dependencies": {
-    "@fontsource/bricolage-grotesque": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.0",
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/fraunces": "^5.3.0",
     "@neondatabase/serverless": "^1.0.0",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-router": "^1.132.0",

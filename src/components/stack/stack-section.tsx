@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -50,6 +50,9 @@ interface StackSectionProps {
   project: ProjectRecord;
   entries: StackEntryRecord[];
   services: ServiceOption[];
+  externalEditEntryId?: string | null;
+  onExternalEditHandled?: () => void;
+  quickAddRef?: RefObject<HTMLDivElement | null>;
 }
 
 const DIFF_STATUS_STYLES: Record<
@@ -58,7 +61,7 @@ const DIFF_STATUS_STYLES: Record<
 > = {
   matched: {
     label: "Matched plan",
-    className: "border-forest/25 bg-forest-soft text-forest",
+    className: "border-[#6FA287]/40 bg-[var(--sage-tint)] text-[var(--sage-ink)]",
   },
   drifted: {
     label: "Drifted",
@@ -66,11 +69,11 @@ const DIFF_STATUS_STYLES: Record<
   },
   planned_only: {
     label: "Planned only",
-    className: "border-border-strong bg-surface-muted text-ink-muted",
+    className: "border-border-strong bg-well text-ink-muted",
   },
   unplanned: {
     label: "Added in build",
-    className: "border-border-strong bg-paper text-ink",
+    className: "border-border-strong bg-canvas text-ink",
   },
 };
 
@@ -78,6 +81,9 @@ export function StackSection({
   project,
   entries,
   services,
+  externalEditEntryId,
+  onExternalEditHandled,
+  quickAddRef,
 }: StackSectionProps) {
   const router = useRouter();
   const flipState = useServerFn(flipStackEntryStateFn);
@@ -133,6 +139,16 @@ export function StackSection({
   }, [entries, activeTab]);
 
   const diff = useMemo(() => buildPlannedVsActualDiff(entries), [entries]);
+
+  useEffect(() => {
+    if (!externalEditEntryId) return;
+    const target = entries.find((e) => e.id === externalEditEntryId);
+    if (target) {
+      setActiveTab("all");
+      startEditing(target);
+      onExternalEditHandled?.();
+    }
+  }, [externalEditEntryId, entries, onExternalEditHandled]);
 
   function startEditing(entry: StackEntryRecord) {
     setEditingId(entry.id);
@@ -222,18 +238,21 @@ export function StackSection({
     project.status === "idea" ? "planned" : "actual";
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-6 space-y-5">
+    <section
+      id="stack-ledger"
+      className="harbor-panel rounded-[20px] p-6 space-y-5"
+    >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <Stack
               size={18}
               weight="regular"
-              className="text-forest"
+              className="text-[var(--coral)]"
               aria-hidden="true"
             />
-            <h3 className="font-serif text-xl font-medium tracking-tight text-ink">
-              Tech stack
+            <h3 className="font-display text-xl font-bold tracking-tight text-ink">
+              Stack layers &amp; diff
             </h3>
           </div>
           <p className="mt-1 text-xs text-ink-muted">
@@ -255,13 +274,15 @@ export function StackSection({
         />
       </div>
 
-      <QuickAddStackBar
-        projectId={project.id}
-        defaultState={defaultAddState}
-        entries={entries}
-        services={services}
-        prefillRequest={prefillRequest}
-      />
+      <div ref={quickAddRef}>
+        <QuickAddStackBar
+          projectId={project.id}
+          defaultState={defaultAddState}
+          entries={entries}
+          services={services}
+          prefillRequest={prefillRequest}
+        />
+      </div>
 
       {actionError ? (
         <div

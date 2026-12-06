@@ -208,14 +208,14 @@ function ProjectsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-[1180px] space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs font-semibold text-primary tabular-nums">
+          <p className="font-mono text-xs font-medium text-ink-muted tabular-nums">
             {projects.length} {projects.length === 1 ? "project" : "projects"}{" "}
             logged
           </p>
-          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Projects
           </h2>
         </div>
@@ -233,7 +233,7 @@ function ProjectsPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="btn-primary tactile-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm"
+            className="btn-coral tactile-press inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-xs font-semibold sm:text-sm"
           >
             <Plus size={15} weight="bold" aria-hidden="true" />
             <span>New project</span>
@@ -242,7 +242,7 @@ function ProjectsPage() {
       </div>
 
       {/* Status filter pills + search/size controls */}
-      <div className="surface-card flex flex-col gap-3 rounded-2xl p-3.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="harbor-panel flex flex-col gap-3 rounded-[20px] p-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Filter projects by status"
@@ -336,7 +336,7 @@ function ProjectsPage() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="btn-primary tactile-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold"
+              className="btn-coral tactile-press inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-sm font-semibold"
             >
               <Plus size={16} weight="bold" aria-hidden="true" />
               <span>Add your first project</span>
@@ -374,7 +374,7 @@ function ProjectsPage() {
           {pagination.items.map((project) => (
             <article
               key={project.id}
-              className="surface-card hover-lift flex flex-col justify-between gap-4 rounded-2xl p-5 hover:border-primary/40"
+              className="harbor-panel harbor-panel-interactive flex flex-col justify-between gap-4 rounded-[20px] p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

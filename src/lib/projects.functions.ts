@@ -7,6 +7,7 @@ import {
   getTodayInLagos,
   type ImportantDateRecord,
 } from "@/lib/dates.validation";
+import { getLagosGreetingAndDate } from "@/lib/harbor-layers";
 import {
   PROJECT_STATUSES,
   isValidUuid,
@@ -108,11 +109,23 @@ export const getProjectByIdFn = createServerFn({ method: "GET" })
     return serializeProject(row.project, Number(row.stackCount));
   });
 
+export interface DashboardProjectRow {
+  id: string;
+  name: string;
+  status: ProjectStatus;
+  size: ProjectSize;
+  category: string;
+  liveUrl: string | null;
+  stackCount: number;
+  stackPreview: string[];
+}
+
 export interface DashboardSummary {
   statusCounts: Record<ProjectStatus, number>;
   totalProjects: number;
   totalServices: number;
   totalDates: number;
+  projects: DashboardProjectRow[];
   projectsWithoutStack: Array<{
     id: string;
     name: string;
@@ -128,14 +141,18 @@ export interface DashboardSummary {
   }>;
   upcomingDates: ImportantDateRecord[];
   todayLagos: string;
+  lagosGreeting: string;
+  lagosDateLabel: string;
 }
 
 export const getDashboardSummaryFn = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }): Promise<DashboardSummary> => {
     const db = getDb();
+    const lagosNow = getLagosGreetingAndDate();
     const [
       rows,
+      stackPreviewRows,
       topServiceRows,
       upcomingDateRows,
       serviceCountRows,
@@ -148,6 +165,7 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
           status: projects.status,
           size: projects.size,
           category: projects.category,
+          liveUrl: projects.liveUrl,
           stackCount: count(stackEntries.id),
         })
         .from(projects)
@@ -155,6 +173,16 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
         .where(eq(projects.userId, context.user.id))
         .groupBy(projects.id)
         .orderBy(desc(projects.updatedAt)),
+      db
+        .select({
+          projectId: stackEntries.projectId,
+          serviceName: services.name,
+        })
+        .from(stackEntries)
+        .innerJoin(services, eq(stackEntries.serviceId, services.id))
+        .innerJoin(projects, eq(stackEntries.projectId, projects.id))
+        .where(eq(projects.userId, context.user.id))
+        .orderBy(asc(stackEntries.createdAt)),
       db
         .select({
           id: services.id,
@@ -167,7 +195,7 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
         .where(eq(services.userId, context.user.id))
         .groupBy(services.id)
         .orderBy(desc(countDistinct(stackEntries.projectId)), asc(services.name))
-        .limit(6),
+        .limit(7),
       db
         .select({
           item: importantDates,
@@ -190,6 +218,15 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
         .where(eq(importantDates.userId, context.user.id)),
     ]);
 
+    const stackPreviewByProject = new Map<string, string[]>();
+    for (const item of stackPreviewRows) {
+      const existing = stackPreviewByProject.get(item.projectId) ?? [];
+      if (!existing.includes(item.serviceName) && existing.length < 3) {
+        existing.push(item.serviceName);
+        stackPreviewByProject.set(item.projectId, existing);
+      }
+    }
+
     const statusCounts: Record<ProjectStatus, number> = {
       idea: 0,
       building: 0,
@@ -199,12 +236,24 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
     };
 
     const projectsWithoutStack: DashboardSummary["projectsWithoutStack"] = [];
+    const summaryProjects: DashboardProjectRow[] = [];
 
     for (const row of rows) {
       if ((PROJECT_STATUSES as readonly string[]).includes(row.status)) {
         statusCounts[row.status] += 1;
       }
-      if (Number(row.stackCount) === 0) {
+      const stackCount = Number(row.stackCount);
+      summaryProjects.push({
+        id: row.id,
+        name: row.name,
+        status: row.status,
+        size: row.size,
+        category: row.category,
+        liveUrl: row.liveUrl ?? null,
+        stackCount,
+        stackPreview: stackPreviewByProject.get(row.id) ?? [],
+      });
+      if (stackCount === 0) {
         projectsWithoutStack.push({
           id: row.id,
           name: row.name,
@@ -220,6 +269,7 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
       totalProjects: rows.length,
       totalServices: Number(serviceCountRows[0]?.total ?? 0),
       totalDates: Number(dateCountRows[0]?.total ?? 0),
+      projects: summaryProjects,
       projectsWithoutStack,
       topServices: topServiceRows.map((s) => ({
         id: s.id,
@@ -240,6 +290,8 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
         updatedAt: d.item.updatedAt.toISOString(),
       })),
       todayLagos: getTodayInLagos(),
+      lagosGreeting: lagosNow.greeting,
+      lagosDateLabel: lagosNow.dateLabel,
     };
   });
 

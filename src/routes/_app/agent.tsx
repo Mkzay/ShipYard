@@ -209,21 +209,21 @@ function AgentSyncPage() {
           <TerminalWindow size={17} weight="regular" aria-hidden="true" />
           <span className="text-xs font-medium">Direct AI coding integration</span>
         </div>
-        <h2 className="mt-1 font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+        <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Agent Sync
         </h2>
         <p className="mt-1 max-w-2xl text-sm text-ink-muted">
           Let Antigravity, Claude Code, Codex, or Cursor create and update your
-          projects and stacks directly as you ship — with Secret Guard blocking
+          projects and stacks directly as you ship, with Secret Guard blocking
           any accidental credentials.
         </p>
       </div>
 
       {/* Section 1: Agent Setup Prompt */}
-      <section className="rounded-lg border border-border bg-surface p-6 space-y-4">
+      <section className="harbor-panel rounded-[20px] p-6 space-y-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
-            <h3 className="font-serif text-lg font-medium text-ink">
+            <h3 className="font-display text-lg font-bold text-ink">
               Copy-paste Agent Setup Prompt
             </h3>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted">
@@ -276,8 +276,8 @@ function AgentSyncPage() {
       <section className="rounded-lg border border-border bg-surface p-6 space-y-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
-            <h3 className="font-serif text-lg font-medium text-ink">
-              Chat Agent Sync (ChatGPT, Claude, Gemini — no API needed)
+            <h3 className="font-display text-lg font-bold text-ink">
+              Chat Agent Sync (ChatGPT, Claude, Gemini, no API needed)
             </h3>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted">
               Already have a conversation with an AI that knows your past
@@ -534,7 +534,7 @@ function AgentSyncPage() {
           <div className="rounded-md border border-forest/30 bg-forest-soft/60 p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold text-forest">
-                Copy your new token now — it will not be shown again
+                Copy your new token now. It will not be shown again
               </p>
               <button
                 type="button"

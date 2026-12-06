@@ -175,7 +175,7 @@ function SettingsPage() {
           {/* Identity Card */}
           <section className="surface-card rounded-2xl p-6 lg:col-span-7 space-y-5">
             <div className="flex items-center gap-4 border-b border-border pb-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3E3BD1] to-[#E85A14] font-display text-lg font-bold text-white shadow-[0_10px_20px_-10px_rgba(62,59,209,0.5)]">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] bg-[var(--navy)] font-display text-lg font-bold text-[#FFFDF8]">
                 {getInitials(user.name)}
               </div>
               <div className="min-w-0">

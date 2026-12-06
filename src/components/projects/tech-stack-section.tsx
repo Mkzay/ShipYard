@@ -400,7 +400,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
   const activeLabel = getTechStackCategoryLabel(activeCategory);
 
   return (
-    <section className="surface-card rounded-2xl p-6">
+    <section className="harbor-panel rounded-[20px] p-6">
       {/* Header & Top Save Status */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
@@ -415,7 +415,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
             <span>Technology &amp; frameworks</span>
           </h3>
           <p className="mt-0.5 text-xs text-ink-muted">
-            Stage frameworks, styling, languages, and deployment across each aspect — click{" "}
+            Stage frameworks, styling, languages, and deployment across each aspect. Click{" "}
             <strong className="font-medium text-ink">Save stack</strong> when ready.
           </p>
         </div>

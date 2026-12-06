@@ -78,15 +78,15 @@ function ServicesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-[1180px] space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-medium text-ink-muted tabular-nums">
+          <p className="font-mono text-xs font-medium text-ink-muted tabular-nums">
             {services.length} canonical{" "}
             {services.length === 1 ? "service" : "services"}
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
-            Services & Dependencies
+          <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Services &amp; Dependencies
           </h2>
         </div>
 
@@ -96,15 +96,15 @@ function ServicesPage() {
             setEditingService(null);
             setModalOpen(true);
           }}
-          className="tactile-press inline-flex items-center gap-1.5 self-start rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover sm:self-auto"
+          className="btn-coral tactile-press inline-flex items-center gap-1.5 self-start rounded-[12px] px-4 py-2.5 text-sm font-semibold sm:self-auto"
         >
-          <Plus size={16} weight="regular" aria-hidden="true" />
+          <Plus size={16} weight="bold" aria-hidden="true" />
           <span>New service</span>
         </button>
       </div>
 
       {/* Filters & search */}
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="harbor-panel flex flex-col gap-3 rounded-[20px] p-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Filter services by kind"
@@ -115,10 +115,10 @@ function ServicesPage() {
             role="tab"
             aria-selected={kindFilter === "all"}
             onClick={() => setKindFilter("all")}
-            className={`tactile-press inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+            className={`tactile-press inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
               kindFilter === "all"
-                ? "border-forest bg-forest text-paper"
-                : "border-border bg-paper text-ink-muted hover:border-border-strong hover:text-ink"
+                ? "bg-[var(--navy)] text-[#FFFDF8]"
+                : "text-[var(--ink-2)] hover:bg-[#F1EADB] dark:hover:bg-well"
             }`}
           >
             <span>All</span>
@@ -134,10 +134,10 @@ function ServicesPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setKindFilter(kind)}
-                className={`tactile-press inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+                className={`tactile-press inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
                   active
-                    ? "border-forest bg-forest text-paper"
-                    : "border-border bg-paper text-ink-muted hover:border-border-strong hover:text-ink"
+                    ? "bg-[var(--navy)] text-[#FFFDF8]"
+                    : "text-[var(--ink-2)] hover:bg-[#F1EADB] dark:hover:bg-well"
                 }`}
               >
                 <span>{SERVICE_KIND_LABELS[kind]}</span>
@@ -175,11 +175,11 @@ function ServicesPage() {
 
       {/* Empty states or services table */}
       {services.length === 0 ? (
-        <div className="rounded-lg border border-border bg-surface p-10 text-center">
-          <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-md bg-forest-soft text-forest">
+        <div className="harbor-panel rounded-[20px] p-10 text-center">
+          <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
             <Stack size={20} weight="regular" aria-hidden="true" />
           </div>
-          <h3 className="mt-4 font-serif text-xl font-medium text-ink">
+          <h3 className="mt-4 font-display text-xl font-bold text-ink">
             No services recorded yet
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
@@ -193,9 +193,9 @@ function ServicesPage() {
                 setEditingService(null);
                 setModalOpen(true);
               }}
-              className="tactile-press inline-flex items-center gap-1.5 rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover"
+              className="btn-coral tactile-press inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-sm font-semibold"
             >
-              <Plus size={16} weight="regular" aria-hidden="true" />
+              <Plus size={16} weight="bold" aria-hidden="true" />
               <span>Add a service</span>
             </button>
             <Link

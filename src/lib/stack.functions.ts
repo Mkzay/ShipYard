@@ -1,8 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, ne } from "drizzle-orm";
 import { getDb, type AppDatabase } from "@/db";
-import { projects, services, stackEntries } from "@/db/schema";
+import { importantDates, projects, services, stackEntries } from "@/db/schema";
 import { authMiddleware } from "@/lib/auth.functions";
+import {
+  getTodayInLagos,
+  type ImportantDateRecord,
+} from "@/lib/dates.validation";
 import { normalizeServiceName } from "@/lib/normalize";
 import { isValidUuid } from "@/lib/projects.validation";
 import {
@@ -121,6 +125,12 @@ async function resolveOrCreateService(
   throw new Error("Could not resolve canonical service.");
 }
 
+export interface CopySourceProject {
+  id: string;
+  name: string;
+  stackCount: number;
+}
+
 export const getProjectStackFn = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .validator((data: { projectId: string }) => data)
@@ -128,25 +138,56 @@ export const getProjectStackFn = createServerFn({ method: "GET" })
     async ({
       data,
       context,
-    }): Promise<{ entries: StackEntryRecord[]; services: ServiceOption[] }> => {
+    }): Promise<{
+      entries: StackEntryRecord[];
+      services: ServiceOption[];
+      serviceUsageCounts: Record<string, number>;
+      nextRenewal: ImportantDateRecord | null;
+      todayLagos: string;
+      copySourceProjects: CopySourceProject[];
+    }> => {
       const db = getDb();
+      const todayLagos = getTodayInLagos();
 
-      const allServices = await db
-        .select({
-          id: services.id,
-          name: services.name,
-          kind: services.kind,
-        })
-        .from(services)
-        .where(eq(services.userId, context.user.id))
-        .orderBy(asc(services.name));
+      const [allServices, usageRows] = await Promise.all([
+        db
+          .select({
+            id: services.id,
+            name: services.name,
+            kind: services.kind,
+          })
+          .from(services)
+          .where(eq(services.userId, context.user.id))
+          .orderBy(asc(services.name)),
+        db
+          .select({
+            serviceId: stackEntries.serviceId,
+            projectCount: countDistinct(stackEntries.projectId),
+          })
+          .from(stackEntries)
+          .innerJoin(projects, eq(stackEntries.projectId, projects.id))
+          .where(eq(projects.userId, context.user.id))
+          .groupBy(stackEntries.serviceId),
+      ]);
+
+      const serviceUsageCounts: Record<string, number> = {};
+      for (const item of usageRows) {
+        serviceUsageCounts[item.serviceId] = Number(item.projectCount);
+      }
 
       if (!isValidUuid(data.projectId)) {
-        return { entries: [], services: allServices };
+        return {
+          entries: [],
+          services: allServices,
+          serviceUsageCounts,
+          nextRenewal: null,
+          todayLagos,
+          copySourceProjects: [],
+        };
       }
 
       const [ownedProject] = await db
-        .select({ id: projects.id })
+        .select({ id: projects.id, name: projects.name })
         .from(projects)
         .where(
           and(
@@ -157,27 +198,173 @@ export const getProjectStackFn = createServerFn({ method: "GET" })
         .limit(1);
 
       if (!ownedProject) {
-        return { entries: [], services: allServices };
+        return {
+          entries: [],
+          services: allServices,
+          serviceUsageCounts,
+          nextRenewal: null,
+          todayLagos,
+          copySourceProjects: [],
+        };
       }
 
-      const rows = await db
-        .select({
-          entry: stackEntries,
-          service: {
-            id: services.id,
-            name: services.name,
-            kind: services.kind,
-          },
-        })
-        .from(stackEntries)
-        .innerJoin(services, eq(stackEntries.serviceId, services.id))
-        .where(eq(stackEntries.projectId, ownedProject.id))
-        .orderBy(asc(stackEntries.createdAt));
+      const [rows, projectDateRows, sourceRows] = await Promise.all([
+        db
+          .select({
+            entry: stackEntries,
+            service: {
+              id: services.id,
+              name: services.name,
+              kind: services.kind,
+            },
+          })
+          .from(stackEntries)
+          .innerJoin(services, eq(stackEntries.serviceId, services.id))
+          .where(eq(stackEntries.projectId, ownedProject.id))
+          .orderBy(asc(stackEntries.createdAt)),
+        db
+          .select({
+            item: importantDates,
+            serviceName: services.name,
+          })
+          .from(importantDates)
+          .leftJoin(services, eq(importantDates.serviceId, services.id))
+          .where(
+            and(
+              eq(importantDates.projectId, ownedProject.id),
+              eq(importantDates.userId, context.user.id),
+            ),
+          )
+          .orderBy(asc(importantDates.date), asc(importantDates.createdAt)),
+        db
+          .select({
+            id: projects.id,
+            name: projects.name,
+            stackCount: count(stackEntries.id),
+          })
+          .from(projects)
+          .innerJoin(stackEntries, eq(stackEntries.projectId, projects.id))
+          .where(
+            and(
+              eq(projects.userId, context.user.id),
+              ne(projects.id, ownedProject.id),
+            ),
+          )
+          .groupBy(projects.id)
+          .orderBy(desc(projects.updatedAt)),
+      ]);
+
+      const serializedDates: ImportantDateRecord[] = projectDateRows.map((d) => ({
+        id: d.item.id,
+        type: d.item.type,
+        date: d.item.date,
+        note: d.item.note,
+        projectId: ownedProject.id,
+        projectName: ownedProject.name,
+        serviceId: d.item.serviceId ?? null,
+        serviceName: d.serviceName ?? null,
+        createdAt: d.item.createdAt.toISOString(),
+        updatedAt: d.item.updatedAt.toISOString(),
+      }));
+
+      const nextRenewal =
+        serializedDates.find((d) => d.date >= todayLagos) ??
+        serializedDates[0] ??
+        null;
+
+      const copySourceProjects: CopySourceProject[] = sourceRows
+        .map((r) => ({
+          id: r.id,
+          name: r.name,
+          stackCount: Number(r.stackCount),
+        }))
+        .filter((r) => r.stackCount > 0);
 
       return {
         entries: rows.map((r) => serializeEntry(r.entry, r.service)),
         services: allServices,
+        serviceUsageCounts,
+        nextRenewal,
+        todayLagos,
+        copySourceProjects,
       };
+    },
+  );
+
+export const copyProjectStackFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((data: { sourceProjectId: string; targetProjectId: string }) => data)
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<
+      { ok: true; copiedCount: number } | { ok: false; error: string }
+    > => {
+      if (
+        !isValidUuid(data.sourceProjectId) ||
+        !isValidUuid(data.targetProjectId) ||
+        data.sourceProjectId === data.targetProjectId
+      ) {
+        return { ok: false, error: "Choose a valid source project." };
+      }
+
+      const db = getDb();
+      const [[sourceProject], [targetProject]] = await Promise.all([
+        db
+          .select({ id: projects.id })
+          .from(projects)
+          .where(
+            and(
+              eq(projects.id, data.sourceProjectId),
+              eq(projects.userId, context.user.id),
+            ),
+          )
+          .limit(1),
+        db
+          .select({ id: projects.id })
+          .from(projects)
+          .where(
+            and(
+              eq(projects.id, data.targetProjectId),
+              eq(projects.userId, context.user.id),
+            ),
+          )
+          .limit(1),
+      ]);
+
+      if (!sourceProject || !targetProject) {
+        return { ok: false, error: "Project not found." };
+      }
+
+      const sourceEntries = await db
+        .select()
+        .from(stackEntries)
+        .where(eq(stackEntries.projectId, sourceProject.id))
+        .orderBy(asc(stackEntries.createdAt));
+
+      if (sourceEntries.length === 0) {
+        return { ok: false, error: "Source project has no stack layers yet." };
+      }
+
+      await db.insert(stackEntries).values(
+        sourceEntries.map((entry) => ({
+          projectId: targetProject.id,
+          serviceId: entry.serviceId,
+          layer: entry.layer,
+          customLayerLabel: entry.customLayerLabel,
+          plan: entry.plan,
+          state: entry.state,
+          notes: entry.notes,
+        })),
+      );
+
+      await db
+        .update(projects)
+        .set({ updatedAt: new Date() })
+        .where(eq(projects.id, targetProject.id));
+
+      return { ok: true, copiedCount: sourceEntries.length };
     },
   );
 

@@ -1,16 +1,71 @@
-import { useId } from "react";
-
 interface ShipYardMarkProps {
   className?: string;
   size?: number;
+  variant?: "badge" | "light" | "dark";
 }
 
 /**
- * Dimensional ShipYard brand emblem matching `/favicon.svg`.
- * Renders an Indigo bevel container with layered modular decks, hull sweep, and a Citrus signal beacon.
+ * Flat-fill Harbor Control container ship emblem matching `/favicon.svg`.
+ * - `badge`: Navy rounded tile with cream hull & cargo containers (default)
+ * - `light`: Floating ship mark tuned for warm cream headers
+ * - `dark`: Floating ship mark tuned for deep navy sidebar / banners
  */
-export function ShipYardMark({ className = "", size = 28 }: ShipYardMarkProps) {
-  const gradId = useId();
+export function ShipYardMark({
+  className = "",
+  size = 28,
+  variant = "badge",
+}: ShipYardMarkProps) {
+  if (variant === "light") {
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 40 32"
+        width={size}
+        height={Math.round((size * 32) / 40)}
+        fill="none"
+        aria-hidden="true"
+        className={className}
+      >
+        <rect x="8" y="4" width="7" height="6" rx="1" fill="#F2B84B" />
+        <rect x="16" y="4" width="7" height="6" rx="1" fill="#E8604C" />
+        <rect x="8" y="11" width="7" height="5" rx="1" fill="#6FA287" />
+        <rect x="16" y="11" width="7" height="5" rx="1" fill="#3E7CB1" />
+        <rect x="24" y="7" width="6" height="9" rx="1" fill="#FFFFFF" stroke="#1F3A5F" strokeWidth="1.2" />
+        <rect x="26" y="3" width="2.6" height="4" rx="0.6" fill="#E8604C" />
+        <path
+          d="M3 16H37L33 24.5C32.4 25.6 31.3 26.2 30 26.2H9.6C8.3 26.2 7.2 25.5 6.7 24.3L3 16Z"
+          fill="#1F3A5F"
+        />
+        <path d="M4.8 20.2H35L33.9 22.5H5.8L4.8 20.2Z" fill="#E8604C" />
+      </svg>
+    );
+  }
+
+  if (variant === "dark") {
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 40 32"
+        width={size}
+        height={Math.round((size * 32) / 40)}
+        fill="none"
+        aria-hidden="true"
+        className={className}
+      >
+        <rect x="8" y="4" width="7" height="6" rx="1" fill="#F2B84B" />
+        <rect x="16" y="4" width="7" height="6" rx="1" fill="#E8604C" />
+        <rect x="8" y="11" width="7" height="5" rx="1" fill="#6FA287" />
+        <rect x="16" y="11" width="7" height="5" rx="1" fill="#7FB2D8" />
+        <rect x="24" y="7" width="6" height="9" rx="1" fill="#FFFDF8" />
+        <rect x="26" y="3" width="2.6" height="4" rx="0.6" fill="#E8604C" />
+        <path
+          d="M3 16H37L33 24.5C32.4 25.6 31.3 26.2 30 26.2H9.6C8.3 26.2 7.2 25.5 6.7 24.3L3 16Z"
+          fill="#FFFDF8"
+        />
+        <path d="M4.8 20.2H35L33.9 22.5H5.8L4.8 20.2Z" fill="#E8604C" />
+      </svg>
+    );
+  }
 
   return (
     <svg
@@ -22,54 +77,18 @@ export function ShipYardMark({ className = "", size = 28 }: ShipYardMarkProps) {
       aria-hidden="true"
       className={className}
     >
-      <defs>
-        <linearGradient
-          id={gradId}
-          x1="0"
-          y1="0"
-          x2="44"
-          y2="44"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#4A47E5" />
-          <stop offset="100%" stopColor="#28259B" />
-        </linearGradient>
-      </defs>
-      <rect width="44" height="44" rx="12" fill={`url(#${gradId})`} />
-      <rect
-        x="1.5"
-        y="1.5"
-        width="41"
-        height="41"
-        rx="10.5"
-        stroke="#FFFFFF"
-        strokeOpacity="0.24"
-        strokeWidth="1"
-      />
-      <path d="M11 19L22 12.5L33 19L22 25.5L11 19Z" fill="#FFFFFF" />
+      <rect width="44" height="44" rx="11" fill="#1F3A5F" />
+      <rect x="11" y="13" width="7" height="6" rx="1" fill="#F2B84B" />
+      <rect x="19" y="13" width="7" height="6" rx="1" fill="#E8604C" />
+      <rect x="11" y="20" width="7" height="5" rx="1" fill="#6FA287" />
+      <rect x="19" y="20" width="7" height="5" rx="1" fill="#7FB2D8" />
+      <rect x="27" y="16" width="5" height="9" rx="1" fill="#FFFDF8" />
+      <rect x="28.5" y="12" width="2.5" height="4" rx="0.6" fill="#E8604C" />
       <path
-        d="M11 24.5L22 31L33 24.5"
-        stroke="#FFFFFF"
-        strokeOpacity="0.9"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M6 25H38L34.5 32.5C34 33.4 33 34 32 34H11.5C10.4 34 9.4 33.3 9 32.3L6 25Z"
+        fill="#FFFDF8"
       />
-      <path
-        d="M14.5 29.5L22 34L29.5 29.5"
-        stroke="#F26419"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx="32.5"
-        cy="11.5"
-        r="4.5"
-        fill="#F26419"
-        stroke="#28259B"
-        strokeWidth="1.6"
-      />
+      <path d="M7.6 29H36.2L35.1 31.3H8.6L7.6 29Z" fill="#E8604C" />
     </svg>
   );
 }

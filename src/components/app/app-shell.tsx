@@ -6,9 +6,9 @@ import {
   GearSix,
   MagnifyingGlass,
   Plus,
+  ShareNetwork,
   SignOut,
   SquaresFour,
-  Stack,
   TerminalWindow,
   UserCircle,
   X,
@@ -25,34 +25,24 @@ interface AppShellProps {
 }
 
 const WORKSPACE_NAV_ITEMS = [
-  { to: "/dashboard" as const, label: "Dashboard", icon: SquaresFour },
+  { to: "/dashboard" as const, label: "Overview", icon: SquaresFour },
   { to: "/projects" as const, label: "Projects", icon: FolderSimple },
-  { to: "/services" as const, label: "Services", icon: Stack },
+  { to: "/services" as const, label: "Services", icon: ShareNetwork },
   { to: "/dates" as const, label: "Dates", icon: CalendarBlank },
 ];
 
-const CONNECT_NAV_ITEMS = [
+const SECONDARY_NAV_ITEMS = [
   { to: "/agent" as const, label: "Agent Sync", icon: TerminalWindow, badge: "MCP" },
   { to: "/settings" as const, label: "Settings", icon: GearSix },
 ];
 
 const MOBILE_DOCK_ITEMS = [
-  { to: "/dashboard" as const, label: "Home", icon: SquaresFour },
+  { to: "/dashboard" as const, label: "Overview", icon: SquaresFour },
   { to: "/projects" as const, label: "Projects", icon: FolderSimple },
-  { to: "/services" as const, label: "Services", icon: Stack },
+  { to: "/services" as const, label: "Services", icon: ShareNetwork },
   { to: "/dates" as const, label: "Dates", icon: CalendarBlank },
   { to: "/agent" as const, label: "Agent", icon: TerminalWindow },
 ];
-
-const ROUTE_TITLES: Record<string, string> = {
-  "/dashboard": "Dashboard",
-  "/projects": "Projects",
-  "/services": "Services",
-  "/dates": "Important Dates",
-  "/data": "Import & Export",
-  "/agent": "Agent Sync",
-  "/settings": "Profile & Settings",
-};
 
 function isNavActive(pathname: string, to: string): boolean {
   if (to === "/settings" && pathname === "/data") return true;
@@ -91,12 +81,6 @@ export function AppShell({ user, children }: AppShellProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [accountSheetOpen]);
 
-  const pageTitle = location.pathname.startsWith("/projects/")
-    ? "Project Details"
-    : location.pathname.startsWith("/services/")
-      ? "Service Dependencies"
-      : (ROUTE_TITLES[location.pathname] ?? "ShipYard");
-
   async function handleSignOut() {
     setSigningOut(true);
     try {
@@ -110,84 +94,74 @@ export function AppShell({ user, children }: AppShellProps) {
 
   return (
     <div className="blueprint-grid min-h-[100dvh] flex bg-canvas text-ink">
-      {/* Desktop 2-Tier Architectural Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col border-r border-border bg-surface">
-        <div className="flex h-16 items-center justify-between border-b border-border px-5">
+      {/* Harbor Control Desktop Navy Sidebar (232px) */}
+      <aside className="hidden md:flex md:w-[232px] md:shrink-0 md:flex-col bg-[var(--navy)] p-4 text-[#FFFDF8]">
+        <div className="flex items-center px-2 pt-1 pb-6">
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-ink"
+            className="inline-flex items-center gap-2.5 font-display text-[22px] font-bold tracking-tight text-[#FFFDF8]"
           >
-            <ShipYardMark size={28} />
-            <span>ShipYard</span>
+            <ShipYardMark size={28} variant="dark" />
+            <span>Shipyard</span>
           </Link>
         </div>
 
         <nav
           aria-label="Workspace navigation"
-          className="flex-1 space-y-6 overflow-y-auto px-3 py-5"
+          className="flex flex-1 flex-col justify-between overflow-y-auto"
         >
-          {/* Tier 1: Core Workspace */}
-          <div>
-            <p className="px-3 text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
-              Workspace
-            </p>
-            <div className="mt-2 space-y-1">
-              {WORKSPACE_NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-                const active = isNavActive(location.pathname, to);
-                return (
-                  <Link
-                    key={to}
-                    to={to}
-                    className={`tactile-press flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold ${
-                      active
-                        ? "btn-primary"
-                        : "text-ink-muted hover:bg-well hover:text-ink"
-                    }`}
-                  >
-                    <Icon
-                      size={17}
-                      weight={active ? "bold" : "regular"}
-                      aria-hidden="true"
-                    />
-                    <span>{label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+          <div className="space-y-1">
+            {WORKSPACE_NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+              const active = isNavActive(location.pathname, to);
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  className={`flex items-center gap-2.5 rounded-[10px] px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-[#FFFDF8]/16 text-[#FFFDF8]"
+                      : "text-[#C9D6E6] hover:bg-[#FFFDF8]/10 hover:text-[#FFFDF8]"
+                  }`}
+                >
+                  <Icon
+                    size={18}
+                    weight="regular"
+                    className={active ? "text-[#F2B84B]" : "text-[#C9D6E6]"}
+                    aria-hidden="true"
+                  />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
 
-          {/* Tier 2: Connect & System */}
-          <div className="border-t border-border pt-4">
-            <p className="px-3 text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
-              Connect &amp; System
-            </p>
-            <div className="mt-2 space-y-1">
-              {CONNECT_NAV_ITEMS.map(({ to, label, icon: Icon, badge }) => {
+            <div className="pt-4 mt-4 border-t border-[#FFFDF8]/12 space-y-1">
+              {SECONDARY_NAV_ITEMS.map(({ to, label, icon: Icon, badge }) => {
                 const active = isNavActive(location.pathname, to);
                 return (
                   <Link
                     key={to}
                     to={to}
-                    className={`tactile-press flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold ${
+                    className={`flex items-center justify-between gap-2 rounded-[10px] px-3.5 py-2.5 text-sm font-medium transition-colors ${
                       active
-                        ? "btn-primary"
-                        : "text-ink-muted hover:bg-well hover:text-ink"
+                        ? "bg-[#FFFDF8]/16 text-[#FFFDF8]"
+                        : "text-[#C9D6E6] hover:bg-[#FFFDF8]/10 hover:text-[#FFFDF8]"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <Icon
-                        size={17}
-                        weight={active ? "bold" : "regular"}
+                        size={18}
+                        weight="regular"
+                        className={active ? "text-[#F2B84B]" : "text-[#C9D6E6]"}
                         aria-hidden="true"
                       />
                       <span>{label}</span>
                     </span>
                     {badge ? (
                       <span
-                        className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`rounded-[6px] px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                           active
-                            ? "bg-white/20 text-on-primary"
-                            : "bg-citrus-soft text-citrus-ink"
+                            ? "bg-[#F2B84B] text-[#4A3300]"
+                            : "bg-[#FFFDF8]/12 text-[#F2B84B]"
                         }`}
                       >
                         {badge}
@@ -200,101 +174,112 @@ export function AppShell({ user, children }: AppShellProps) {
           </div>
         </nav>
 
-        {/* Clickable Profile & Theme Card Footer */}
-        <div className="border-t border-border p-3 space-y-2">
-          <div className="flex items-center gap-2 rounded-2xl border border-border bg-well/75 p-2">
+        {/* Bottom Harbor Footer: Profile, Theme & Domain */}
+        <div className="mt-4 space-y-2.5 border-t border-[#FFFDF8]/12 pt-3">
+          <div className="flex items-center gap-2 rounded-[10px] bg-[#FFFDF8]/8 p-2">
             <Link
               to="/settings"
               search={{ tab: "profile" }}
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1 hover:bg-surface/70"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-lg p-0.5 hover:bg-[#FFFDF8]/8"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3E3BD1] to-[#E85A14] font-display text-xs font-bold text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#E8604C] font-display text-[11px] font-bold text-[#FFFDF8]">
                 {getInitials(user.name)}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-xs font-bold text-ink">
+                <span className="block truncate text-xs font-semibold text-[#FFFDF8]">
                   {user.name}
                 </span>
-                <span className="block truncate text-[11px] text-ink-muted">
-                  Profile &amp; Settings
+                <span className="block truncate font-mono text-[10px] text-[#C9D6E6]/75">
+                  Profile
                 </span>
               </span>
             </Link>
-            <ThemeToggle compact />
+            <ThemeToggle compact variant="sidebar" />
           </div>
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="tactile-press flex w-full items-center justify-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-danger-soft hover:text-danger disabled:opacity-60"
-          >
-            <SignOut size={14} weight="bold" aria-hidden="true" />
-            <span>{signingOut ? "Signing out..." : "Sign out"}</span>
-          </button>
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="truncate font-mono text-[11px] text-[#C9D6E6]/65">
+              shipyard.mkzay.workers.dev
+            </span>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="rounded-lg p-1.5 text-[#C9D6E6]/80 hover:bg-[#FFFDF8]/12 hover:text-[#FFFDF8] disabled:opacity-60"
+            >
+              <SignOut size={14} weight="bold" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* Main Workspace Column */}
+      {/* Main Fluid Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="safe-top sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface/88 px-4 backdrop-blur-md sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="safe-top sticky top-0 z-20 flex h-[68px] shrink-0 items-center justify-between gap-3 bg-canvas/92 px-4 backdrop-blur-md sm:px-8">
+          {/* Mobile Brand Mark */}
+          <div className="flex items-center gap-2 md:hidden">
             <Link
               to="/dashboard"
-              className="shrink-0 md:hidden"
-              aria-label="ShipYard Dashboard"
+              className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight text-ink"
+              aria-label="Shipyard Overview"
             >
-              <ShipYardMark size={26} />
+              <ShipYardMark size={24} variant="light" />
+              <span>Shipyard</span>
             </Link>
-            <h1 className="truncate font-display text-lg font-bold tracking-tight text-ink">
-              {pageTitle}
-            </h1>
           </div>
 
+          {/* Concept C Search Trigger (42px height, 1.5px --border-in, Ctrl K chip) */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="hidden h-[42px] w-full max-w-[360px] items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-[var(--border-in)] bg-[var(--card)] px-3.5 text-left transition-colors hover:border-[var(--coral)] md:flex"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <MagnifyingGlass
+                size={15}
+                weight="regular"
+                className="shrink-0 text-[#6B7B8C]"
+                aria-hidden="true"
+              />
+              <span className="truncate text-[13px] text-[#6B7B8C]">
+                Search projects, services, dates
+              </span>
+            </span>
+            <kbd className="shrink-0 rounded-[6px] border border-border bg-well px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">
+              Ctrl K
+            </kbd>
+          </button>
+
           <div className="flex items-center gap-2">
-            {/* Quick Search */}
+            {/* Mobile Quick Search */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open quick search"
-              className="tactile-press inline-flex items-center justify-center rounded-xl border border-border-strong bg-well p-2 text-ink-muted hover:border-primary/60 hover:text-ink sm:hidden"
+              className="tactile-press inline-flex h-9 w-9 items-center justify-center rounded-[10px] border-[1.5px] border-[var(--border-in)] bg-[var(--card)] text-ink-muted hover:border-citrus md:hidden"
             >
               <MagnifyingGlass size={16} weight="bold" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="tactile-press hidden sm:flex items-center gap-2.5 rounded-xl border border-border-strong bg-well/80 px-3 py-1.5 text-xs text-ink-muted hover:border-primary/60 hover:bg-surface hover:text-ink"
-            >
-              <MagnifyingGlass
-                size={14}
-                weight="bold"
-                className="text-primary"
-                aria-hidden="true"
-              />
-              <span>Search projects, tech, services...</span>
-              <kbd className="rounded-md border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">
-                Ctrl K
-              </kbd>
             </button>
 
             <Link
               to="/projects"
               search={{ new: true }}
-              className="btn-citrus tactile-press hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
+              className="btn-coral tactile-press hidden sm:inline-flex h-[42px] items-center gap-1.5 rounded-[12px] px-5 text-sm font-semibold"
             >
-              <Plus size={14} weight="bold" aria-hidden="true" />
+              <Plus size={15} weight="bold" aria-hidden="true" />
               <span>New project</span>
             </Link>
 
-            {/* Mobile quick theme toggle + Account Sheet Trigger */}
+            {/* Mobile Theme & Account Trigger */}
             <div className="flex items-center gap-1.5 md:hidden">
               <ThemeToggle compact />
               <button
                 type="button"
                 onClick={() => setAccountSheetOpen(true)}
                 aria-label="Open profile and settings menu"
-                className="tactile-press flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#3E3BD1] to-[#E85A14] font-display text-xs font-bold text-white"
+                className="tactile-press flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--navy)] font-display text-xs font-bold text-[#FFFDF8]"
               >
                 {getInitials(user.name)}
               </button>
@@ -302,12 +287,12 @@ export function AppShell({ user, children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-8">
+        <main className="flex-1 px-4 pt-2 pb-24 sm:px-8 sm:pt-3 sm:pb-12">
           {children}
         </main>
       </div>
 
-      {/* Mobile Account & Quick Menu Sheet (replaces awkward left hamburger drawer) */}
+      {/* Mobile Account Sheet */}
       {accountSheetOpen ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center md:hidden">
           <div
@@ -315,14 +300,14 @@ export function AppShell({ user, children }: AppShellProps) {
             onClick={() => setAccountSheetOpen(false)}
             aria-hidden="true"
           />
-          <div className="surface-popover safe-bottom relative z-10 w-full rounded-t-3xl p-5 space-y-4">
+          <div className="surface-popover safe-bottom relative z-10 w-full rounded-t-[24px] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#3E3BD1] to-[#E85A14] font-display text-sm font-bold text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--navy)] font-display text-sm font-bold text-[#FFFDF8]">
                   {getInitials(user.name)}
                 </span>
                 <div>
-                  <p className="font-display text-sm font-bold text-ink">
+                  <p className="font-display text-base font-bold text-ink">
                     {user.name}
                   </p>
                   <p className="font-mono text-xs text-ink-muted">
@@ -345,7 +330,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 to="/settings"
                 search={{ tab: "profile" }}
                 onClick={() => setAccountSheetOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border border-border bg-well px-3.5 py-2.5 text-sm font-semibold text-ink"
+                className="flex items-center gap-2.5 rounded-[12px] border border-border bg-well/70 px-3.5 py-2.5 text-sm font-semibold text-ink"
               >
                 <UserCircle size={17} weight="bold" className="text-primary" aria-hidden="true" />
                 <span>Profile &amp; Account</span>
@@ -354,7 +339,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 to="/settings"
                 search={{ tab: "appearance" }}
                 onClick={() => setAccountSheetOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border border-border bg-well px-3.5 py-2.5 text-sm font-semibold text-ink"
+                className="flex items-center gap-2.5 rounded-[12px] border border-border bg-well/70 px-3.5 py-2.5 text-sm font-semibold text-ink"
               >
                 <GearSix size={17} weight="bold" className="text-primary" aria-hidden="true" />
                 <span>Appearance &amp; Theme</span>
@@ -363,9 +348,9 @@ export function AppShell({ user, children }: AppShellProps) {
                 to="/settings"
                 search={{ tab: "data" }}
                 onClick={() => setAccountSheetOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border border-border bg-well px-3.5 py-2.5 text-sm font-semibold text-ink"
+                className="flex items-center gap-2.5 rounded-[12px] border border-border bg-well/70 px-3.5 py-2.5 text-sm font-semibold text-ink"
               >
-                <Stack size={17} weight="bold" className="text-citrus-ink" aria-hidden="true" />
+                <ShareNetwork size={17} weight="bold" className="text-citrus-ink" aria-hidden="true" />
                 <span>Notion Import &amp; CSV Backups</span>
               </Link>
               <button
@@ -374,7 +359,7 @@ export function AppShell({ user, children }: AppShellProps) {
                   setAccountSheetOpen(false);
                   void navigate({ to: "/projects", search: { new: true } });
                 }}
-                className="btn-citrus tactile-press flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold"
+                className="btn-coral tactile-press flex items-center justify-center gap-1.5 rounded-[12px] px-4 py-2.5 text-sm font-semibold"
               >
                 <Plus size={15} weight="bold" aria-hidden="true" />
                 <span>New project</span>
@@ -383,7 +368,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
-                className="flex items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm font-semibold text-danger disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-[12px] border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm font-semibold text-danger disabled:opacity-60"
               >
                 <SignOut size={16} weight="bold" aria-hidden="true" />
                 <span>{signingOut ? "Signing out..." : "Sign out"}</span>
@@ -393,27 +378,28 @@ export function AppShell({ user, children }: AppShellProps) {
         </div>
       ) : null}
 
-      {/* Mobile Floating Dock */}
+      {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Mobile quick tabs"
         className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-2 md:hidden"
       >
-        <div className="surface-popover pointer-events-auto grid grid-cols-5 gap-1 rounded-2xl p-1.5">
+        <div className="surface-popover pointer-events-auto grid grid-cols-5 gap-1 rounded-[18px] p-1.5">
           {MOBILE_DOCK_ITEMS.map(({ to, label, icon: Icon }) => {
             const active = isNavActive(location.pathname, to);
             return (
               <Link
                 key={to}
                 to={to}
-                className={`tactile-press flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold ${
+                className={`tactile-press flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-1 py-1 text-[11px] font-semibold ${
                   active
-                    ? "btn-primary"
+                    ? "bg-[var(--navy)] text-[#FFFDF8]"
                     : "text-ink-muted hover:bg-well hover:text-ink"
                 }`}
               >
                 <Icon
                   size={18}
-                  weight={active ? "bold" : "regular"}
+                  weight="regular"
+                  className={active ? "text-[#F2B84B]" : undefined}
                   aria-hidden="true"
                 />
                 <span className="truncate">{label}</span>
