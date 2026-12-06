@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { importantDates, projects, services, stackEntries } from "@/db/schema";
 import { authMiddleware } from "@/lib/auth.functions";
 import { getTodayInLagos } from "@/lib/dates.validation";
+import { coerceTechStackRows } from "@/lib/tech-stack";
 import type { WorkspaceSearchIndex } from "@/lib/search";
 
 export const getWorkspaceSearchIndexFn = createServerFn({ method: "GET" })
@@ -19,6 +20,7 @@ export const getWorkspaceSearchIndexFn = createServerFn({ method: "GET" })
           description: projects.description,
           status: projects.status,
           category: projects.category,
+          techStack: projects.techStack,
         })
         .from(projects)
         .where(eq(projects.userId, context.user.id))
@@ -53,7 +55,14 @@ export const getWorkspaceSearchIndexFn = createServerFn({ method: "GET" })
     ]);
 
     return {
-      projects: projectRows,
+      projects: projectRows.map((p) => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        status: p.status,
+        category: p.category,
+        techStack: coerceTechStackRows(p.techStack),
+      })),
       services: serviceRows.map((s) => ({
         id: s.id,
         name: s.name,

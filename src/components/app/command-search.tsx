@@ -276,7 +276,7 @@ export function CommandSearchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects, services, dates, or jump to..."
+            placeholder="Search projects, tech, services, dates, or jump to..."
             aria-label="Quick search"
             autoComplete="off"
             spellCheck={false}
@@ -369,10 +369,14 @@ export function CommandSearchModal({
                               <p className="truncate text-sm font-medium text-ink">
                                 {p.name}
                               </p>
-                              {p.category || p.description ? (
+                              {p.category || p.description || (p.techStack && p.techStack.length > 0) ? (
                                 <p className="truncate text-[11px] text-ink-muted">
                                   {p.category ? `${p.category} · ` : ""}
-                                  {p.description}
+                                  {p.description ||
+                                    p.techStack
+                                      ?.slice(0, 4)
+                                      .map((t) => t.name)
+                                      .join(", ")}
                                 </p>
                               ) : null}
                             </div>

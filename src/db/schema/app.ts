@@ -1,6 +1,7 @@
 import {
   date,
   index,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -9,6 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth";
+import type { TechStackItem } from "@/lib/tech-stack";
 
 export const projectStatusEnum = pgEnum("project_status", [
   "idea",
@@ -80,6 +82,10 @@ export const projects = pgTable(
     liveUrl: text("live_url"),
     repoUrl: text("repo_url"),
     notes: text("notes").notNull().default(""),
+    techStack: jsonb("tech_stack")
+      .$type<TechStackItem[]>()
+      .notNull()
+      .default([]),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

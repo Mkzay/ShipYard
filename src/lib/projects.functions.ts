@@ -18,6 +18,11 @@ import {
   type ProjectValidationField,
 } from "@/lib/projects.validation";
 import type { ServiceKind } from "@/lib/stack.validation";
+import {
+  coerceTechStackRows,
+  validateTechStack,
+  type TechStackItem,
+} from "@/lib/tech-stack";
 
 function serializeProject(
   row: typeof projects.$inferSelect,
@@ -33,6 +38,7 @@ function serializeProject(
     liveUrl: row.liveUrl ?? null,
     repoUrl: row.repoUrl ?? null,
     notes: row.notes,
+    techStack: coerceTechStackRows(row.techStack),
     stackCount,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -348,5 +354,52 @@ export const deleteProjectFn = createServerFn({ method: "POST" })
       }
 
       return { ok: true };
+    },
+  );
+
+export const updateProjectTechStackFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (data: { projectId: string; techStack: TechStackItem[] }) => data,
+  )
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<
+      { ok: true; techStack: TechStackItem[] } | { ok: false; error: string }
+    > => {
+      if (!isValidUuid(data.projectId)) {
+        return { ok: false, error: "Invalid project ID." };
+      }
+
+      const validated = validateTechStack(data.techStack);
+      if (!validated.ok) {
+        return validated;
+      }
+
+      const db = getDb();
+      const [updated] = await db
+        .update(projects)
+        .set({
+          techStack: validated.data,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(projects.id, data.projectId),
+            eq(projects.userId, context.user.id),
+          ),
+        )
+        .returning({ techStack: projects.techStack });
+
+      if (!updated) {
+        return { ok: false, error: "Project not found." };
+      }
+
+      return {
+        ok: true,
+        techStack: coerceTechStackRows(updated.techStack),
+      };
     },
   );

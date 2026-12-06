@@ -10,6 +10,10 @@ const SAMPLE_INDEX: WorkspaceSearchIndex = {
       description: "AI gifting & wishlist board",
       status: "live",
       category: "Consumer",
+      techStack: [
+        { name: "TanStack Start", category: "frontend" },
+        { name: "TypeScript", category: "language" },
+      ],
     },
     {
       id: "p2",
@@ -140,6 +144,9 @@ describe("filterSearchIndex", () => {
       "Wahala",
       "WishCanvas",
     ]);
+
+    const byTechTag = filterSearchIndex(SAMPLE_INDEX, "tanstack");
+    expect(byTechTag.projects.map((p) => p.name)).toEqual(["WishCanvas"]);
 
     const paymentServices = filterSearchIndex(SAMPLE_INDEX, "ngn checkout");
     expect(paymentServices.services.map((s) => s.name)).toEqual(["Paystack"]);

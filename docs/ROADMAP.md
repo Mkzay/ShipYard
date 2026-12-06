@@ -34,17 +34,17 @@
 
 ---
 
-## Post-v1 / Later: Brand, Social Preview & Project Site Icons
+## Post-v1: Brand, Social Preview & Project Site Icons *(Complete)*
 
-- **Custom Brand Favicon**: Design a bespoke ShipYard favicon aligned with the warm paper (`#F7F5F0`) and forest green (`#1C4532`) visual system.
-- **Social / Link Preview with Logo**: Add Open Graph and Twitter card metadata plus a branded link-preview image featuring the ShipYard logo so shared URLs render cleanly.
-- **Project Live-URL Site Icons & Preview**: Automatically resolve and display the website favicon/icon (with a clean fallback) for projects that have a `liveUrl` pasted.
+- **Custom Brand Favicon**: Geometric ShipYard harbor & hull emblem (`public/favicon.svg`, `src/components/app/shipyard-logo.tsx`) aligned with warm paper (`#F7F5F0`) and forest green (`#1C4532`).
+- **Social / Link Preview with Logo**: Open Graph and Twitter card metadata in `src/routes/__root.tsx` plus editorial `1200×630` link-preview image (`public/og-card.png`).
+- **Project Live-URL Site Icons & Preview**: Safe public-domain favicon resolution (`src/lib/site-icon.ts`) and `<ProjectSiteIcon>` badge with clean `<Globe>` fallback across the projects list, project detail page, and live-preview modal form.
 
 ---
 
-## Post-v1 / Later: Technology & Framework Stack Tagging
+## Post-v1: Technology & Framework Stack Tagging *(Complete)*
 
-- **Per-Layer Tech Stack Tags**: Allow users to record the exact technologies used per layer alongside hosted services (e.g. React, Next.js, TanStack Start, TypeScript for frontend; Node, Drizzle, FastAPI, Go for backend; CSS/tooling, state/data libraries, etc.).
+- **Per-Layer Tech Stack Tags**: Stored in `projects.tech_stack` (`jsonb`) with 9 structured layers (`frontend`, `backend`, `database`, `mobile`, `styling`, `language`, `infra`, `testing`, `other`), quick picks, Secret Guard enforcement, Quick Search (`Ctrl+K`) + Projects filtering, CSV export, and Agent Sync / MCP tool support (`techStack`).
 
 ---
 

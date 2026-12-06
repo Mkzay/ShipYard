@@ -7,6 +7,7 @@ import {
   IMPORTANT_DATE_TYPE_LABELS,
   getTodayInLagos,
 } from "@/lib/dates.validation";
+import { coerceTechStackRows, formatTechStackSummary } from "@/lib/tech-stack";
 import {
   SPEC_SEED_PROJECTS,
   normalizeNameKey,
@@ -501,6 +502,7 @@ export const exportWorkspaceCsvFn = createServerFn({ method: "GET" })
             "Status",
             "Size",
             "Category",
+            "Tech Stack",
             "Live URL",
             "Repo URL",
             "Notes",
@@ -511,6 +513,7 @@ export const exportWorkspaceCsvFn = createServerFn({ method: "GET" })
             p.status,
             p.size,
             p.category,
+            formatTechStackSummary(coerceTechStackRows(p.techStack)),
             p.liveUrl ?? "",
             p.repoUrl ?? "",
             p.notes,

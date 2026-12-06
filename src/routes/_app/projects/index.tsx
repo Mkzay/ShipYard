@@ -32,6 +32,7 @@ import {
 } from "@/components/projects/project-badges";
 import { ProjectFormModal } from "@/components/projects/project-form-modal";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
+import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
 
 interface ProjectsSearch {
   status?: ProjectStatus;
@@ -114,7 +115,12 @@ function ProjectsPage() {
         project.name.toLowerCase().includes(needle) ||
         project.description.toLowerCase().includes(needle) ||
         project.category.toLowerCase().includes(needle) ||
-        project.notes.toLowerCase().includes(needle)
+        project.notes.toLowerCase().includes(needle) ||
+        project.techStack.some(
+          (tech) =>
+            tech.name.toLowerCase().includes(needle) ||
+            tech.category.toLowerCase().includes(needle),
+        )
       );
     });
   }, [projects, search.status, sizeFilter, query]);
@@ -274,7 +280,7 @@ function ProjectsPage() {
                 setQuery(e.target.value);
                 resetPageParam();
               }}
-              placeholder="Search name, category, notes..."
+              placeholder="Search name, tech, category..."
               aria-label="Search projects"
               className="w-full rounded-md border border-border-strong bg-paper py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 sm:w-56"
             />
@@ -365,52 +371,79 @@ function ProjectsPage() {
                 className="grid grid-cols-1 gap-3 px-4 py-3.5 hover:bg-paper/60 md:grid-cols-12 md:items-center"
               >
                 <div className="min-w-0 md:col-span-5">
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to="/projects/$projectId"
-                      params={{ projectId: project.id }}
-                      className="truncate text-sm font-semibold text-ink hover:text-forest hover:underline"
-                    >
-                      {project.name}
-                    </Link>
-                    {project.liveUrl ? (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={`Open ${project.name} live URL`}
-                        aria-label={`Open ${project.name} live site`}
-                        className="shrink-0 text-ink-muted hover:text-forest"
-                      >
-                        <ArrowSquareOut
-                          size={14}
-                          weight="regular"
-                          aria-hidden="true"
-                        />
-                      </a>
-                    ) : null}
-                    {project.repoUrl ? (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={`Open ${project.name} repository`}
-                        aria-label={`Open ${project.name} repository`}
-                        className="shrink-0 text-ink-muted hover:text-forest"
-                      >
-                        <GitBranch
-                          size={14}
-                          weight="regular"
-                          aria-hidden="true"
-                        />
-                      </a>
-                    ) : null}
+                  <div className="flex items-start gap-2.5">
+                    <ProjectSiteIcon
+                      url={project.liveUrl}
+                      name={project.name}
+                      size="md"
+                      className="mt-0.5"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to="/projects/$projectId"
+                          params={{ projectId: project.id }}
+                          className="truncate text-sm font-semibold text-ink hover:text-forest hover:underline"
+                        >
+                          {project.name}
+                        </Link>
+                        {project.liveUrl ? (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`Open ${project.name} live URL`}
+                            aria-label={`Open ${project.name} live site`}
+                            className="shrink-0 text-ink-muted hover:text-forest"
+                          >
+                            <ArrowSquareOut
+                              size={14}
+                              weight="regular"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        ) : null}
+                        {project.repoUrl ? (
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`Open ${project.name} repository`}
+                            aria-label={`Open ${project.name} repository`}
+                            className="shrink-0 text-ink-muted hover:text-forest"
+                          >
+                            <GitBranch
+                              size={14}
+                              weight="regular"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        ) : null}
+                      </div>
+                      {project.description ? (
+                        <p className="mt-0.5 truncate text-xs text-ink-muted">
+                          {project.description}
+                        </p>
+                      ) : null}
+                      {project.techStack.length > 0 ? (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                          {project.techStack.slice(0, 3).map((tech) => (
+                            <span
+                              key={`${tech.category}-${tech.name}`}
+                              className="rounded-md border border-border bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted"
+                            >
+                              {tech.name}
+                            </span>
+                          ))}
+                          {project.techStack.length > 3 ? (
+                            <span className="text-[10px] font-medium text-ink-muted">
+                              +{project.techStack.length - 3} more
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
-                  {project.description ? (
-                    <p className="mt-0.5 truncate text-xs text-ink-muted">
-                      {project.description}
-                    </p>
-                  ) : null}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 md:col-span-2">

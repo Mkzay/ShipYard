@@ -15,6 +15,8 @@ import {
 } from "@/components/projects/project-badges";
 import { ProjectFormModal } from "@/components/projects/project-form-modal";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
+import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
+import { TechStackSection } from "@/components/projects/tech-stack-section";
 import { StackSection } from "@/components/stack/stack-section";
 
 export const Route = createFileRoute("/_app/projects/$projectId")({
@@ -104,9 +106,16 @@ function ProjectDetailPage() {
           ) : null}
         </div>
 
-        <h2 className="mt-3 font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
-          {project.name}
-        </h2>
+        <div className="mt-3 flex items-center gap-3">
+          <ProjectSiteIcon
+            url={project.liveUrl}
+            name={project.name}
+            size="lg"
+          />
+          <h2 className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+            {project.name}
+          </h2>
+        </div>
 
         {project.description ? (
           <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-ink-muted">
@@ -152,6 +161,8 @@ function ProjectDetailPage() {
           </div>
         ) : null}
       </section>
+
+      <TechStackSection project={project} />
 
       <StackSection project={project} entries={entries} services={services} />
 

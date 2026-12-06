@@ -1,6 +1,7 @@
 import type { ProjectStatus } from "@/lib/projects.validation";
 import type { ServiceKind } from "@/lib/stack.validation";
 import type { ImportantDateType } from "@/lib/dates.validation";
+import type { TechStackItem } from "@/lib/tech-stack";
 
 export interface SearchProjectItem {
   id: string;
@@ -8,6 +9,7 @@ export interface SearchProjectItem {
   description: string;
   status: ProjectStatus;
   category: string;
+  techStack?: TechStackItem[];
 }
 
 export interface SearchServiceItem {
@@ -87,7 +89,12 @@ export function filterSearchIndex(
         p.name.toLowerCase().includes(needle) ||
         p.category.toLowerCase().includes(needle) ||
         p.description.toLowerCase().includes(needle) ||
-        p.status.toLowerCase().includes(needle),
+        p.status.toLowerCase().includes(needle) ||
+        (p.techStack ?? []).some(
+          (t) =>
+            t.name.toLowerCase().includes(needle) ||
+            t.category.toLowerCase().includes(needle),
+        ),
     ),
     needle,
   ).slice(0, 6);

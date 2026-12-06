@@ -63,6 +63,10 @@ describe("validateAgentUpsertPayload", () => {
       size: "big",
       description: "Project and stack ledger",
       liveUrl: "https://shipyard.mkzay.workers.dev",
+      techStack: [
+        { name: "React", category: "frontend" },
+        { name: "TypeScript", category: "language" },
+      ],
       stack: [
         {
           layer: "Frontend",
@@ -89,6 +93,11 @@ describe("validateAgentUpsertPayload", () => {
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.data.name).toBe("ShipYard");
+    expect(res.data.hasTechStack).toBe(true);
+    expect(res.data.techStack).toEqual([
+      { name: "React", category: "frontend" },
+      { name: "TypeScript", category: "language" },
+    ]);
     expect(res.data.stack[0]?.layer).toBe("frontend_host");
     expect(res.data.stack[0]?.serviceKind).toBe("host");
     expect(res.data.stack[1]?.state).toBe("actual");
@@ -96,6 +105,17 @@ describe("validateAgentUpsertPayload", () => {
   });
 
   it("rejects missing name, invalid URLs, and Secret Guard violations across project, stack, and dates", () => {
+    const badTechSecret = validateAgentUpsertPayload({
+      name: "BadTech",
+      techStack: [
+        {
+          name: ["sk", "live", "abcdefghijklmnop1234"].join("_"),
+          category: "backend",
+        },
+      ],
+    });
+    expect(badTechSecret.ok).toBe(false);
+
     expect(validateAgentUpsertPayload({ status: "live" }).ok).toBe(false);
 
     const badUrl = validateAgentUpsertPayload({

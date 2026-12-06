@@ -4,6 +4,7 @@ import { getSessionFn } from "@/lib/auth.functions";
 import { StackInspectorPreview } from "@/components/landing/stack-inspector-preview";
 import { QuestionsBento } from "@/components/landing/questions-bento";
 import { SecretGuardDemo } from "@/components/landing/secret-guard-demo";
+import { ShipYardMark } from "@/components/app/shipyard-logo";
 
 export const Route = createFileRoute("/")({
   loader: () => getSessionFn(),
@@ -21,9 +22,10 @@ function LandingPage() {
         <div className="mx-auto flex h-[68px] w-full max-w-6xl items-center justify-between px-5 md:px-8">
           <Link
             to="/"
-            className="font-serif text-xl font-semibold tracking-tight text-ink"
+            className="inline-flex items-center gap-2.5 font-serif text-xl font-semibold tracking-tight text-ink"
           >
-            ShipYard
+            <ShipYardMark size={26} />
+            <span>ShipYard</span>
           </Link>
 
           <nav
@@ -126,8 +128,9 @@ function LandingPage() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-3 px-5 text-xs text-ink-muted sm:flex-row sm:items-center md:px-8">
-          <span className="font-serif text-sm font-semibold text-ink">
-            ShipYard
+          <span className="inline-flex items-center gap-2 font-serif text-sm font-semibold text-ink">
+            <ShipYardMark size={20} />
+            <span>ShipYard</span>
           </span>
           <span>
             Standalone stack and dependency ledger. Zero credentials stored.

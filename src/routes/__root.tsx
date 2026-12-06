@@ -9,6 +9,12 @@ import {
 import { ArrowLeft, WarningCircle } from "@phosphor-icons/react";
 import appCss from "@/styles/app.css?url";
 
+const SITE_URL = "https://shipyard.mkzay.workers.dev";
+const SITE_TITLE = "ShipYard | Track every project and service you ship";
+const SITE_DESCRIPTION =
+  "A calm project and stack registry to track what every build runs on, what depends on what, and what expires next. Never stores credentials.";
+const OG_IMAGE_URL = `${SITE_URL}/og-card.png`;
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -20,12 +26,24 @@ export const Route = createRootRoute({
       },
       { name: "theme-color", content: "#F7F5F0" },
       { name: "color-scheme", content: "light" },
-      { title: "ShipYard | Track every project and service you ship" },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "ShipYard" },
+      { property: "og:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
+      { property: "og:image", content: OG_IMAGE_URL },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       {
-        name: "description",
+        property: "og:image:alt",
         content:
-          "A calm project and stack registry to track what every build runs on, what depends on what, and what expires next. Never stores credentials.",
+          "ShipYard editorial preview showing project stack layers, dependencies, and status tracking.",
       },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: SITE_TITLE },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
+      { name: "twitter:image", content: OG_IMAGE_URL },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

@@ -1,4 +1,5 @@
 import { inspectFieldsForSecrets } from "@/lib/secret-guard";
+import type { TechStackItem } from "@/lib/tech-stack";
 
 export const PROJECT_STATUSES = [
   "idea",
@@ -60,6 +61,7 @@ export interface ProjectRecord {
   liveUrl: string | null;
   repoUrl: string | null;
   notes: string;
+  techStack: TechStackItem[];
   stackCount: number;
   createdAt: string;
   updatedAt: string;

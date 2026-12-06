@@ -15,6 +15,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import type { SessionUser } from "@/lib/auth.functions";
 import { CommandSearchModal } from "@/components/app/command-search";
+import { ShipYardMark } from "@/components/app/shipyard-logo";
 
 interface AppShellProps {
   user: SessionUser;
@@ -98,9 +99,10 @@ export function AppShell({ user, children }: AppShellProps) {
         <div className="flex h-14 items-center justify-between border-b border-border px-5">
           <Link
             to="/dashboard"
-            className="font-serif text-xl font-semibold tracking-tight text-ink"
+            className="inline-flex items-center gap-2.5 font-serif text-xl font-semibold tracking-tight text-ink"
           >
-            ShipYard
+            <ShipYardMark size={26} />
+            <span>ShipYard</span>
           </Link>
         </div>
 
@@ -156,8 +158,9 @@ export function AppShell({ user, children }: AppShellProps) {
           />
           <aside className="safe-top safe-bottom relative z-10 flex w-64 max-w-[80vw] flex-col overflow-y-auto overscroll-contain border-r border-border bg-surface">
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-              <span className="font-serif text-lg font-semibold text-ink">
-                ShipYard
+              <span className="inline-flex items-center gap-2 font-serif text-lg font-semibold text-ink">
+                <ShipYardMark size={24} />
+                <span>ShipYard</span>
               </span>
               <button
                 type="button"

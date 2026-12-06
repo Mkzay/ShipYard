@@ -23,6 +23,11 @@ import {
   type StackEntryState,
   type StackLayer,
 } from "@/lib/stack.validation";
+import {
+  TECH_STACK_CATEGORIES,
+  validateTechStack,
+  type TechStackItem,
+} from "@/lib/tech-stack";
 
 export const AGENT_TOKEN_PREFIX = "sy_pat_";
 
@@ -67,6 +72,8 @@ export interface NormalizedAgentUpsertPayload {
   repoUrl: string | null;
   hasNotes: boolean;
   notes: string;
+  hasTechStack: boolean;
+  techStack: TechStackItem[];
   replaceStack: boolean;
   stack: NormalizedAgentStackEntry[];
   dates: NormalizedAgentDateEntry[];
@@ -284,6 +291,20 @@ export function validateAgentUpsertPayload(
       field: projectSecrets.field,
       error: projectSecrets.reason,
     };
+  }
+
+  const hasTechStack = record.techStack !== undefined;
+  let techStack: TechStackItem[] = [];
+  if (hasTechStack) {
+    const techCheck = validateTechStack(record.techStack);
+    if (!techCheck.ok) {
+      return {
+        ok: false,
+        field: "techStack",
+        error: techCheck.error,
+      };
+    }
+    techStack = techCheck.data;
   }
 
   const replaceStack = record.replaceStack === true;
@@ -515,6 +536,8 @@ export function validateAgentUpsertPayload(
       repoUrl: repoUrlParsed.value,
       hasNotes,
       notes,
+      hasTechStack,
+      techStack,
       replaceStack,
       stack,
       dates,
@@ -640,7 +663,8 @@ export function buildAgentSetupPrompt(
     "   - Edit or delete: update_project / delete_project, update_stack_entry / delete_stack_entry, update_service / delete_service, update_important_date / delete_important_date (deleting a service is blocked while projects still depend on it).",
     `4. HTTP fallback (if no MCP client is attached): POST ${baseUrl}/api/agent/projects/upsert (or /bulk-upsert), PATCH/DELETE /api/agent/projects/:id, /api/agent/stack/:entryId, /api/agent/services/:id, and /api/agent/dates/:id.`,
     "5. Detection & Safety Rules:",
-    "   - Gather service/provider names (e.g. Neon, Cloudflare Workers, Vercel, Paystack, Resend, Better Auth, Sentry, PostHog) from repo files or our project context.",
+    "   - Record frameworks, languages, ORMs, and libraries in techStack (e.g. [{ name: \"Next.js\", category: \"frontend\" }, { name: \"TypeScript\", category: \"language\" }, { name: \"Hono\", category: \"backend\" }]).",
+    "   - Gather external service/provider names (e.g. Neon, Cloudflare Workers, Vercel, Paystack, Resend, Better Auth, Sentry, PostHog) in stack.",
     "   - NEVER include API keys, connection strings, passwords, JWTs, or secret tokens (ShipYard Secret Guard blocks and rejects any payload containing credentials).",
   ].join("\n");
 }
@@ -661,6 +685,11 @@ export function buildChatAgentPortfolioPrompt(): string {
     '      "liveUrl": "https://optional-live-url.com",',
     '      "repoUrl": "https://optional-repo-url.com",',
     '      "notes": "Optional architectural context (NO secrets)",',
+    '      "techStack": [',
+    '        { "name": "Next.js", "category": "frontend" },',
+    '        { "name": "TypeScript", "category": "language" },',
+    '        { "name": "PostgreSQL", "category": "database" }',
+    "      ],",
     '      "stack": [',
     '        { "layer": "frontend_host", "service": "Cloudflare Workers", "plan": "free", "state": "actual" },',
     '        { "layer": "database", "service": "Neon", "plan": "free", "state": "actual" }',
@@ -673,6 +702,7 @@ export function buildChatAgentPortfolioPrompt(): string {
     "}",
     "```",
     "",
+    `Allowed techStack categories: ${TECH_STACK_CATEGORIES.join(", ")}.`,
     "Allowed layer values: frontend_framework, frontend_host, backend_host, database, auth, payments, ai_provider, email, error_tracking, uptime_monitor, domain_dns, analytics, other.",
     "STRICT SECURITY RULE: NEVER include API keys, passwords, JWTs, database connection strings, or .env secrets anywhere in notes or URLs.",
   ].join("\n");
@@ -712,6 +742,14 @@ export function buildAgentOpenApiSpec(origin: string) {
             notes: { type: "string" },
           },
         },
+        TechStackItem: {
+          type: "object",
+          required: ["name"],
+          properties: {
+            name: { type: "string" },
+            category: { type: "string", enum: [...TECH_STACK_CATEGORIES] },
+          },
+        },
         DateEntryInput: {
           type: "object",
           required: ["date", "note"],
@@ -735,6 +773,10 @@ export function buildAgentOpenApiSpec(origin: string) {
             liveUrl: { type: "string" },
             repoUrl: { type: "string" },
             notes: { type: "string" },
+            techStack: {
+              type: "array",
+              items: { $ref: "#/components/schemas/TechStackItem" },
+            },
             replaceStack: { type: "boolean" },
             stack: {
               type: "array",

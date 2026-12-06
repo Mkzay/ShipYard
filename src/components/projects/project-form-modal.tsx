@@ -14,6 +14,7 @@ import {
 } from "@/lib/projects.validation";
 import { createProjectFn, updateProjectFn } from "@/lib/projects.functions";
 import { inspectFieldsForSecrets } from "@/lib/secret-guard";
+import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
 
 interface ProjectFormModalProps {
   open: boolean;
@@ -294,20 +295,27 @@ export function ProjectFormModal({
               >
                 Live URL
               </label>
-              <input
-                id={`${baseId}-liveUrl`}
-                type="url"
-                value={form.liveUrl}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, liveUrl: e.target.value }))
-                }
-                placeholder="https://wishcanvas.app"
-                className={`w-full rounded-md border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
-                  activeErrorField === "liveUrl"
-                    ? "border-danger focus:ring-danger/20"
-                    : "border-border-strong focus:border-forest focus:ring-forest/20"
-                }`}
-              />
+              <div className="flex items-center gap-2">
+                <ProjectSiteIcon
+                  url={form.liveUrl}
+                  name={form.name || "Project"}
+                  size="md"
+                />
+                <input
+                  id={`${baseId}-liveUrl`}
+                  type="url"
+                  value={form.liveUrl}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, liveUrl: e.target.value }))
+                  }
+                  placeholder="https://wishcanvas.app"
+                  className={`w-full rounded-md border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
+                    activeErrorField === "liveUrl"
+                      ? "border-danger focus:ring-danger/20"
+                      : "border-border-strong focus:border-forest focus:ring-forest/20"
+                  }`}
+                />
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">

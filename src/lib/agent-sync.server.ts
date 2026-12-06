@@ -39,6 +39,11 @@ import {
   validateStackEntryInput,
   type StackLayer,
 } from "@/lib/stack.validation";
+import {
+  TECH_STACK_CATEGORIES,
+  coerceTechStackRows,
+  validateTechStack,
+} from "@/lib/tech-stack";
 
 export type AgentAuthResult =
   | { ok: true; userId: string; tokenId: string; tokenName: string }
@@ -121,11 +126,17 @@ export async function listAgentProjects(
   const filtered = projectRows.filter((p) => {
     if (statusFilter && p.status !== statusFilter) return false;
     if (!needle) return true;
+    const techs = coerceTechStackRows(p.techStack);
     return (
       p.name.toLowerCase().includes(needle) ||
       p.description.toLowerCase().includes(needle) ||
       p.category.toLowerCase().includes(needle) ||
-      p.notes.toLowerCase().includes(needle)
+      p.notes.toLowerCase().includes(needle) ||
+      techs.some(
+        (t) =>
+          t.name.toLowerCase().includes(needle) ||
+          t.category.toLowerCase().includes(needle),
+      )
     );
   });
 
@@ -188,6 +199,7 @@ export async function listAgentProjects(
     liveUrl: p.liveUrl ?? null,
     repoUrl: p.repoUrl ?? null,
     notes: p.notes,
+    techStack: coerceTechStackRows(p.techStack),
     updatedAt: p.updatedAt.toISOString(),
     stack: stackByProject.get(p.id) ?? [],
   }));
@@ -266,6 +278,7 @@ export async function upsertAgentProject(
         liveUrl: payload.liveUrl,
         repoUrl: payload.repoUrl,
         notes: payload.notes,
+        techStack: payload.techStack,
       })
       .returning();
 
@@ -288,6 +301,9 @@ export async function upsertAgentProject(
         liveUrl: payload.hasLiveUrl ? payload.liveUrl : existing.liveUrl,
         repoUrl: payload.hasRepoUrl ? payload.repoUrl : existing.repoUrl,
         notes: payload.hasNotes ? payload.notes : existing.notes,
+        techStack: payload.hasTechStack
+          ? payload.techStack
+          : existing.techStack,
         updatedAt: new Date(),
       })
       .where(and(eq(projects.id, existing.id), eq(projects.userId, userId)))
@@ -463,6 +479,7 @@ export async function upsertAgentProject(
       category: projectRecord.category,
       liveUrl: projectRecord.liveUrl ?? null,
       repoUrl: projectRecord.repoUrl ?? null,
+      techStack: coerceTechStackRows(projectRecord.techStack),
     },
     stack: {
       created: stackCreated,
@@ -740,6 +757,7 @@ export async function getAgentProject(userId: string, projectId: string) {
     liveUrl: projectRow.liveUrl ?? null,
     repoUrl: projectRow.repoUrl ?? null,
     notes: projectRow.notes,
+    techStack: coerceTechStackRows(projectRow.techStack),
     updatedAt: projectRow.updatedAt.toISOString(),
     stack: entryRows.map((row) => ({
       entryId: row.entryId,
@@ -810,6 +828,20 @@ export async function updateAgentProject(
     };
   }
 
+  let nextTechStack = coerceTechStackRows(existing.techStack);
+  if (patch.techStack !== undefined) {
+    const techValidated = validateTechStack(patch.techStack);
+    if (!techValidated.ok) {
+      return {
+        ok: false as const,
+        status: 422,
+        field: "techStack",
+        error: techValidated.error,
+      };
+    }
+    nextTechStack = techValidated.data;
+  }
+
   const db = getDb();
   const [updated] = await db
     .update(projects)
@@ -822,6 +854,7 @@ export async function updateAgentProject(
       liveUrl: validated.data.liveUrl,
       repoUrl: validated.data.repoUrl,
       notes: validated.data.notes,
+      techStack: nextTechStack,
       updatedAt: new Date(),
     })
     .where(and(eq(projects.id, existing.id), eq(projects.userId, userId)))
@@ -843,6 +876,7 @@ export async function updateAgentProject(
       liveUrl: updated.liveUrl ?? null,
       repoUrl: updated.repoUrl ?? null,
       notes: updated.notes,
+      techStack: coerceTechStackRows(updated.techStack),
       updatedAt: updated.updatedAt.toISOString(),
     },
   };
@@ -1527,6 +1561,19 @@ export const MCP_TOOL_DEFINITIONS = [
         liveUrl: { type: "string" },
         repoUrl: { type: "string" },
         notes: { type: "string" },
+        techStack: {
+          type: "array",
+          description:
+            "Per-layer technologies, languages, frameworks, and libraries (e.g. React, Next.js, TypeScript, Hono, Drizzle ORM).",
+          items: {
+            type: "object",
+            required: ["name"],
+            properties: {
+              name: { type: "string" },
+              category: { type: "string", enum: [...TECH_STACK_CATEGORIES] },
+            },
+          },
+        },
         replaceStack: {
           type: "boolean",
           description:
@@ -1621,6 +1668,18 @@ export const MCP_TOOL_DEFINITIONS = [
         liveUrl: { type: ["string", "null"] },
         repoUrl: { type: ["string", "null"] },
         notes: { type: "string" },
+        techStack: {
+          type: "array",
+          description: "Replace per-layer technology tags for this project.",
+          items: {
+            type: "object",
+            required: ["name"],
+            properties: {
+              name: { type: "string" },
+              category: { type: "string", enum: [...TECH_STACK_CATEGORIES] },
+            },
+          },
+        },
       },
       additionalProperties: false,
     },
