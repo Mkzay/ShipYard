@@ -78,12 +78,12 @@ export function DeleteProjectDialog({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface p-6 shadow-[0_24px_60px_-20px_rgba(13,13,11,0.3)]">
+      <div className="surface-popover relative z-10 max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id={titleId}
-              className="font-serif text-lg font-medium text-ink"
+              className="font-display text-lg font-bold text-ink"
             >
               Delete "{project.name}"?
             </h2>

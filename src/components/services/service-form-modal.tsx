@@ -13,6 +13,7 @@ import {
   type ServiceKind,
 } from "@/lib/stack.validation";
 import { inspectFieldsForSecrets } from "@/lib/secret-guard";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface ServiceFormModalProps {
   open: boolean;
@@ -178,24 +179,21 @@ export function ServiceFormModal({
             <div className="flex flex-col gap-1.5 sm:col-span-5">
               <label
                 htmlFor={`${baseId}-kind`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Kind
               </label>
-              <select
+              <CustomSelect
                 id={`${baseId}-kind`}
                 value={form.kind}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, kind: e.target.value as ServiceKind }))
+                onChange={(val) =>
+                  setForm((f) => ({ ...f, kind: val as ServiceKind }))
                 }
-                className="w-full rounded-md border border-border-strong bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-              >
-                {SERVICE_KINDS.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {SERVICE_KIND_LABELS[kind]}
-                  </option>
-                ))}
-              </select>
+                options={SERVICE_KINDS.map((kind) => ({
+                  value: kind,
+                  label: SERVICE_KIND_LABELS[kind],
+                }))}
+              />
             </div>
           </div>
 
@@ -270,14 +268,14 @@ export function ServiceFormModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="tactile-press rounded-md border border-border-strong bg-paper px-4 py-2 text-sm font-medium text-ink hover:border-ink disabled:opacity-60"
+              className="tactile-press rounded-xl border border-border-strong bg-well px-4 py-2 text-sm font-semibold text-ink hover:border-primary/50 disabled:opacity-60"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || Boolean(clientBlockedReason)}
-              className="tactile-press rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover disabled:opacity-60"
+              className="btn-primary tactile-press rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
             >
               {submitting
                 ? "Saving..."

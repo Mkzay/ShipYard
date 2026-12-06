@@ -19,6 +19,7 @@ import {
 } from "@/lib/stack.validation";
 import { inspectFieldsForSecrets } from "@/lib/secret-guard";
 import { ServiceCombobox } from "@/components/stack/service-combobox";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 export interface StackPrefillRequest {
   key: number;
@@ -161,35 +162,33 @@ export function QuickAddStackBar({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg border border-border bg-paper/75 p-4"
+      className="rounded-2xl border border-border bg-well/75 p-4"
       noValidate
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
         <div className="flex flex-col gap-1.5 lg:col-span-3">
           <label
             htmlFor={`${baseId}-layer`}
-            className="text-xs font-medium text-ink"
+            className="text-xs font-semibold text-ink"
           >
             Layer
           </label>
-          <select
+          <CustomSelect
             id={`${baseId}-layer`}
+            size="sm"
             value={layer}
-            onChange={(e) => {
-              const nextLayer = e.target.value as StackLayer;
+            onChange={(val) => {
+              const nextLayer = val as StackLayer;
               setLayer(nextLayer);
               if (nextLayer !== "other") {
                 setCustomLayerLabel("");
               }
             }}
-            className="w-full rounded-md border border-border-strong bg-paper px-3 py-1.5 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-          >
-            {STACK_LAYERS.map((item) => (
-              <option key={item} value={item}>
-                {STACK_LAYER_LABELS[item]}
-              </option>
-            ))}
-          </select>
+            options={STACK_LAYERS.map((item) => ({
+              value: item,
+              label: STACK_LAYER_LABELS[item],
+            }))}
+          />
         </div>
 
         <div className="lg:col-span-3">
@@ -215,52 +214,49 @@ export function QuickAddStackBar({
         <div className="flex flex-col gap-1.5 lg:col-span-2">
           <label
             htmlFor={`${baseId}-plan`}
-            className="text-xs font-medium text-ink"
+            className="text-xs font-semibold text-ink"
           >
             Plan
           </label>
-          <select
+          <CustomSelect
             id={`${baseId}-plan`}
+            size="sm"
             value={plan}
-            onChange={(e) => setPlan(e.target.value as PlanTier)}
-            className="w-full rounded-md border border-border-strong bg-paper px-2.5 py-1.5 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-          >
-            {PLAN_TIERS.map((tier) => (
-              <option key={tier} value={tier}>
-                {PLAN_TIER_LABELS[tier]}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setPlan(val as PlanTier)}
+            options={PLAN_TIERS.map((tier) => ({
+              value: tier,
+              label: PLAN_TIER_LABELS[tier],
+            }))}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5 lg:col-span-2">
           <label
             htmlFor={`${baseId}-state`}
-            className="text-xs font-medium text-ink"
+            className="text-xs font-semibold text-ink"
           >
             State
           </label>
-          <select
+          <CustomSelect
             id={`${baseId}-state`}
+            size="sm"
             value={state}
-            onChange={(e) => setState(e.target.value as StackEntryState)}
-            className="w-full rounded-md border border-border-strong bg-paper px-2.5 py-1.5 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-          >
-            {STACK_ENTRY_STATES.map((st) => (
-              <option key={st} value={st}>
-                {STACK_ENTRY_STATE_LABELS[st]}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setState(val as StackEntryState)}
+            options={STACK_ENTRY_STATES.map((st) => ({
+              value: st,
+              label: STACK_ENTRY_STATE_LABELS[st],
+              dotClass: st === "actual" ? "bg-live" : "bg-citrus",
+            }))}
+          />
         </div>
 
         <div className="lg:col-span-2">
           <button
             type="submit"
             disabled={submitting || Boolean(clientSecretError)}
-            className="tactile-press inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-forest px-3.5 py-1.5 text-sm font-medium text-paper hover:bg-forest-hover disabled:opacity-60"
+            className="btn-primary tactile-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-60"
           >
-            <Plus size={15} weight="regular" aria-hidden="true" />
+            <Plus size={14} weight="bold" aria-hidden="true" />
             <span>{submitting ? "Adding..." : "Add layer"}</span>
           </button>
         </div>

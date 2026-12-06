@@ -400,17 +400,18 @@ export function TechStackSection({ project }: TechStackSectionProps) {
   const activeLabel = getTechStackCategoryLabel(activeCategory);
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-6">
+    <section className="surface-card rounded-2xl p-6">
       {/* Header & Top Save Status */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h3 className="inline-flex items-center gap-2 font-serif text-lg font-medium text-ink">
-            <Code
-              size={18}
-              weight="regular"
-              className="text-forest"
-              aria-hidden="true"
-            />
+          <h3 className="inline-flex items-center gap-2 font-display text-lg font-bold text-ink">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <Code
+                size={16}
+                weight="bold"
+                aria-hidden="true"
+              />
+            </span>
             <span>Technology &amp; frameworks</span>
           </h3>
           <p className="mt-0.5 text-xs text-ink-muted">
@@ -424,7 +425,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
             {draft.length} {draft.length === 1 ? "tech" : "techs"}
           </span>
           {savedNotice && !isDirty ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-forest/30 bg-forest-soft px-2.5 py-0.5 text-[11px] font-medium text-forest">
+            <span className="inline-flex items-center gap-1 rounded-full border border-live/30 bg-live-soft px-2.5 py-0.5 text-[11px] font-semibold text-live">
               <Check size={11} weight="bold" aria-hidden="true" />
               <span>Saved</span>
             </span>
@@ -435,7 +436,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
                 type="button"
                 onClick={handleDiscard}
                 disabled={saving}
-                className="tactile-press rounded-md border border-border-strong bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-50"
+                className="tactile-press rounded-xl border border-border-strong bg-well px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink disabled:opacity-50"
               >
                 Discard
               </button>
@@ -443,9 +444,9 @@ export function TechStackSection({ project }: TechStackSectionProps) {
                 type="button"
                 onClick={() => void handleSaveStack()}
                 disabled={saving}
-                className="tactile-press inline-flex items-center gap-1.5 rounded-md bg-forest px-3 py-1.5 text-xs font-medium text-paper hover:bg-forest-hover disabled:opacity-50"
+                className="btn-primary tactile-press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
               >
-                <FloppyDisk size={13} weight="regular" aria-hidden="true" />
+                <FloppyDisk size={13} weight="bold" aria-hidden="true" />
                 <span>
                   {saving ? "Saving..." : `Save stack (${pendingChanges})`}
                 </span>
@@ -475,10 +476,10 @@ export function TechStackSection({ project }: TechStackSectionProps) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => selectAspect(aspect)}
-                className={`tactile-press inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+                className={`tactile-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                   isActive
-                    ? "border-forest bg-forest text-paper"
-                    : "border-border bg-paper text-ink-muted hover:border-border-strong hover:text-ink"
+                    ? "btn-primary border-transparent"
+                    : "border-border bg-well text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >
                 <span>{getTechStackCategoryLabel(aspect)}</span>
@@ -590,7 +591,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
       </div>
 
       {/* Active Aspect Workspace Card */}
-      <div className="mt-4 rounded-md border border-border bg-paper p-4">
+      <div className="mt-4 rounded-2xl border border-border bg-well/75 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink">
@@ -662,7 +663,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
               <div
                 role="listbox"
                 aria-label={`${activeLabel} technology suggestions`}
-                className="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-md border border-border-strong bg-surface p-1 shadow-[0_14px_32px_-12px_rgba(13,13,11,0.22)]"
+                className="surface-popover popover-enter absolute left-0 right-0 top-full z-40 mt-1.5 max-h-60 overflow-y-auto rounded-xl p-1"
               >
                 {suggestions.map((entry, idx) => {
                   const active = idx === highlightedIndex;
@@ -839,10 +840,9 @@ export function TechStackSection({ project }: TechStackSectionProps) {
         </div>
       )}
 
-      {/* Bottom Sticky-Feeling Unsaved Bar When Dirty */}
       {isDirty ? (
-        <div className="mt-4 flex flex-col justify-between gap-2 rounded-md border border-forest/30 bg-forest-soft px-4 py-3 sm:flex-row sm:items-center">
-          <p className="text-xs font-medium text-forest">
+        <div className="mt-4 flex flex-col justify-between gap-2 rounded-2xl border border-primary/30 bg-primary-soft/65 px-4 py-3 sm:flex-row sm:items-center">
+          <p className="text-xs font-semibold text-primary">
             {pendingChanges}{" "}
             {pendingChanges === 1 ? "unsaved change" : "unsaved changes"} staged
             across your stack.
@@ -852,7 +852,7 @@ export function TechStackSection({ project }: TechStackSectionProps) {
               type="button"
               onClick={handleDiscard}
               disabled={saving}
-              className="tactile-press rounded-md border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-ink disabled:opacity-50"
+              className="tactile-press rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary/50 disabled:opacity-50"
             >
               Discard changes
             </button>
@@ -860,9 +860,9 @@ export function TechStackSection({ project }: TechStackSectionProps) {
               type="button"
               onClick={() => void handleSaveStack()}
               disabled={saving}
-              className="tactile-press inline-flex items-center gap-1.5 rounded-md bg-forest px-4 py-1.5 text-xs font-medium text-paper hover:bg-forest-hover disabled:opacity-50"
+              className="btn-primary tactile-press inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
-              <FloppyDisk size={13} weight="regular" aria-hidden="true" />
+              <FloppyDisk size={13} weight="bold" aria-hidden="true" />
               <span>{saving ? "Saving..." : "Save stack"}</span>
             </button>
           </div>

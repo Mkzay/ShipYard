@@ -16,6 +16,7 @@ import {
 import { createProjectFn, updateProjectFn } from "@/lib/projects.functions";
 import { inspectFieldsForSecrets } from "@/lib/secret-guard";
 import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface ProjectFormModalProps {
   open: boolean;
@@ -196,11 +197,11 @@ export function ProjectFormModal({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface shadow-[0_24px_60px_-20px_rgba(13,13,11,0.3)]">
+      <div className="surface-popover relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2
             id={`${baseId}-title`}
-            className="font-serif text-xl font-medium tracking-tight text-ink"
+            className="font-display text-xl font-bold tracking-tight text-ink"
           >
             {isEditing ? `Edit ${project?.name}` : "New project"}
           </h2>
@@ -209,15 +210,15 @@ export function ProjectFormModal({
             onClick={onClose}
             disabled={submitting}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="rounded-xl p-1.5 text-ink-muted hover:bg-well hover:text-ink"
           >
-            <X size={18} weight="regular" aria-hidden="true" />
+            <X size={18} weight="bold" aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5" noValidate>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${baseId}-name`} className="text-sm font-medium text-ink">
+            <label htmlFor={`${baseId}-name`} className="text-sm font-semibold text-ink">
               Project name
             </label>
             <input
@@ -228,10 +229,10 @@ export function ProjectFormModal({
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               placeholder="e.g. WishCanvas, HoardIt, EidRecap"
-              className={`w-full rounded-md border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-xl border bg-well/60 px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:bg-surface focus:outline-none focus:ring-2 ${
                 activeErrorField === "name"
                   ? "border-danger focus:ring-danger/20"
-                  : "border-border-strong focus:border-forest focus:ring-forest/20"
+                  : "border-border-strong focus:border-primary focus:ring-primary/20"
               }`}
             />
           </div>
@@ -239,7 +240,7 @@ export function ProjectFormModal({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={`${baseId}-description`}
-              className="text-sm font-medium text-ink"
+              className="text-sm font-semibold text-ink"
             >
               One-line description
             </label>
@@ -251,10 +252,10 @@ export function ProjectFormModal({
                 setForm((f) => ({ ...f, description: e.target.value }))
               }
               placeholder="What does this project do in one sentence?"
-              className={`w-full rounded-md border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-xl border bg-well/60 px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:bg-surface focus:outline-none focus:ring-2 ${
                 activeErrorField === "description"
                   ? "border-danger focus:ring-danger/20"
-                  : "border-border-strong focus:border-forest focus:ring-forest/20"
+                  : "border-border-strong focus:border-primary focus:ring-primary/20"
               }`}
             />
           </div>
@@ -263,53 +264,49 @@ export function ProjectFormModal({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor={`${baseId}-status`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Status
               </label>
-              <select
+              <CustomSelect
                 id={`${baseId}-status`}
                 value={form.status}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    status: e.target.value as ProjectStatus,
-                  }))
+                onChange={(val) =>
+                  setForm((f) => ({ ...f, status: val as ProjectStatus }))
                 }
-                className="w-full rounded-md border border-border-strong bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-              >
-                {PROJECT_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {PROJECT_STATUS_LABELS[status]}
-                  </option>
-                ))}
-              </select>
+                options={PROJECT_STATUSES.map((status) => ({
+                  value: status,
+                  label: PROJECT_STATUS_LABELS[status],
+                  dotClass:
+                    status === "live"
+                      ? "bg-live"
+                      : status === "building"
+                        ? "bg-primary"
+                        : status === "paused"
+                          ? "bg-citrus"
+                          : "bg-ink-muted/70",
+                }))}
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor={`${baseId}-size`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Size
               </label>
-              <select
+              <CustomSelect
                 id={`${baseId}-size`}
                 value={form.size}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    size: e.target.value as ProjectSize,
-                  }))
+                onChange={(val) =>
+                  setForm((f) => ({ ...f, size: val as ProjectSize }))
                 }
-                className="w-full rounded-md border border-border-strong bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-              >
-                {PROJECT_SIZES.map((size) => (
-                  <option key={size} value={size}>
-                    {PROJECT_SIZE_LABELS[size]}
-                  </option>
-                ))}
-              </select>
+                options={PROJECT_SIZES.map((size) => ({
+                  value: size,
+                  label: PROJECT_SIZE_LABELS[size],
+                }))}
+              />
             </div>
 
             <div className="relative flex flex-col gap-1.5">
@@ -540,14 +537,14 @@ export function ProjectFormModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="tactile-press rounded-md border border-border-strong bg-paper px-4 py-2 text-sm font-medium text-ink hover:border-ink disabled:opacity-60"
+              className="tactile-press rounded-xl border border-border-strong bg-well px-4 py-2 text-sm font-semibold text-ink hover:border-primary/50 disabled:opacity-60"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || secretCheck.blocked}
-              className="tactile-press rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover disabled:opacity-60"
+              className="btn-primary tactile-press rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
             >
               {submitting
                 ? "Saving..."

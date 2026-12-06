@@ -6,6 +6,7 @@ import {
   ArrowsLeftRight,
   CalendarBlank,
   FolderSimple,
+  GearSix,
   MagnifyingGlass,
   Plus,
   SquaresFour,
@@ -54,7 +55,15 @@ const QUICK_ACTIONS: Array<Extract<SearchResultItem, { kind: "action" }>> = [
     id: "data-tools",
     label: "Import / Export CSV",
     hint: "Seed starter projects or export CSV backups",
-    to: "/data",
+    to: "/settings",
+    search: { tab: "data" },
+  },
+  {
+    kind: "action",
+    id: "settings",
+    label: "Profile & Settings",
+    hint: "Theme preference, account profile, and backups",
+    to: "/settings",
   },
   {
     kind: "action",
@@ -202,6 +211,13 @@ export function CommandSearchModal({
       });
       return;
     }
+    if (entry.to === "/settings") {
+      void navigate({
+        to: "/settings",
+        search: entry.search?.tab ? { tab: entry.search.tab } : undefined,
+      });
+      return;
+    }
     void navigate({ to: entry.to });
   }
 
@@ -258,17 +274,17 @@ export function CommandSearchModal({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex max-h-[78dvh] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[0_24px_60px_-20px_rgba(13,13,11,0.3)]">
+      <div className="surface-popover relative z-10 flex max-h-[78dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl">
         <h2 id={titleId} className="sr-only">
           Quick search across projects, services, and dates
         </h2>
 
         {/* Instant search bar */}
-        <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2.5 border-b border-border bg-surface px-4 py-3">
           <MagnifyingGlass
             size={18}
-            weight="regular"
-            className="shrink-0 text-ink-muted"
+            weight="bold"
+            className="shrink-0 text-primary"
             aria-hidden="true"
           />
           <input
@@ -283,13 +299,23 @@ export function CommandSearchModal({
             enterKeyHint="search"
             className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none"
           />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear quick search"
+              className="rounded-lg p-1 text-ink-muted hover:bg-well hover:text-ink"
+            >
+              <X size={14} weight="bold" aria-hidden="true" />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close quick search"
-            className="rounded-md p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="rounded-lg border border-border bg-well px-2 py-1 font-mono text-[10px] font-semibold text-ink-muted hover:text-ink"
           >
-            <X size={16} weight="regular" aria-hidden="true" />
+            Esc
           </button>
         </div>
 
@@ -510,13 +536,15 @@ export function CommandSearchModal({
                       const ActionIcon =
                         action.id === "data-tools"
                           ? ArrowsLeftRight
-                          : action.id === "agent-sync"
-                            ? TerminalWindow
-                            : action.id === "dashboard"
-                              ? SquaresFour
-                              : action.id === "services"
-                                ? Stack
-                                : Plus;
+                          : action.id === "settings"
+                            ? GearSix
+                            : action.id === "agent-sync"
+                              ? TerminalWindow
+                              : action.id === "dashboard"
+                                ? SquaresFour
+                                : action.id === "services"
+                                  ? Stack
+                                  : Plus;
                       return (
                         <button
                           key={action.id}

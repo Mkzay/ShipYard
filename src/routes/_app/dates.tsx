@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   CalendarBlank,
-  MagnifyingGlass,
   PencilSimple,
   Plus,
   Trash,
@@ -19,6 +18,8 @@ import {
 } from "@/lib/dates.validation";
 import { DateFormModal } from "@/components/dates/date-form-modal";
 import { DeleteDateDialog } from "@/components/dates/delete-date-dialog";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { SearchInput } from "@/components/ui/search-input";
 
 interface DatesSearch {
   new?: boolean;
@@ -191,33 +192,26 @@ function DatesPage() {
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative">
-            <MagnifyingGlass
-              size={15}
-              weight="regular"
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search note, project, service..."
-              aria-label="Search dates"
-              className="w-full rounded-md border border-border-strong bg-paper py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 sm:w-56"
-            />
-          </div>
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Search note, project, service..."
+            ariaLabel="Search dates"
+            className="sm:w-56"
+          />
 
-          <select
+          <CustomSelect
+            size="sm"
+            ariaLabel="Filter by timeframe"
             value={horizonFilter}
-            onChange={(e) => setHorizonFilter(e.target.value as HorizonFilter)}
-            aria-label="Filter by timeframe"
-            className="rounded-md border border-border-strong bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-          >
-            <option value="all">All dates</option>
-            <option value="next_30">Next 30 days</option>
-            <option value="overdue">Overdue</option>
-          </select>
+            onChange={(val) => setHorizonFilter(val as HorizonFilter)}
+            className="sm:w-40"
+            options={[
+              { value: "all", label: "All dates" },
+              { value: "next_30", label: "Next 30 days" },
+              { value: "overdue", label: "Overdue" },
+            ]}
+          />
         </div>
       </div>
 
@@ -267,8 +261,8 @@ function DatesPage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
-          <div className="hidden grid-cols-12 gap-3 border-b border-border bg-surface-muted/50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted md:grid">
+        <div className="surface-card overflow-hidden rounded-2xl">
+          <div className="hidden grid-cols-12 gap-3 border-b border-border bg-well/80 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted md:grid">
             <div className="col-span-3">Date & Countdown</div>
             <div className="col-span-2">Type</div>
             <div className="col-span-5">Reminder & Links</div>
@@ -345,11 +339,11 @@ function DatesPage() {
                         setModalOpen(true);
                       }}
                       aria-label={`Edit reminder ${item.note}`}
-                      className="tactile-press inline-flex items-center gap-1 rounded-md border border-border bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-border-strong hover:text-ink"
+                      className="tactile-press inline-flex items-center gap-1 rounded-xl border border-border bg-well px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-primary/50 hover:text-primary"
                     >
                       <PencilSimple
                         size={13}
-                        weight="regular"
+                        weight="bold"
                         aria-hidden="true"
                       />
                       <span>Edit</span>
@@ -358,9 +352,9 @@ function DatesPage() {
                       type="button"
                       onClick={() => setDeletingItem(item)}
                       aria-label={`Delete reminder ${item.note}`}
-                      className="tactile-press inline-flex items-center rounded-md border border-border bg-paper p-1.5 text-ink-muted hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
+                      className="tactile-press inline-flex items-center rounded-xl border border-border bg-well p-1.5 text-ink-muted hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
                     >
-                      <Trash size={14} weight="regular" aria-hidden="true" />
+                      <Trash size={14} weight="bold" aria-hidden="true" />
                     </button>
                   </div>
                 </div>

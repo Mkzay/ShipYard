@@ -64,9 +64,9 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+    <div className="surface-card rounded-2xl p-6 sm:p-8">
       <div>
-        <h2 className="font-serif text-2xl font-medium tracking-tight text-ink">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
           Sign in to ShipYard
         </h2>
         <p className="mt-1.5 text-sm text-ink-muted">
@@ -75,7 +75,7 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
       </div>
 
       {!dbConfigured ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-md border border-warning/30 bg-warning-soft px-3.5 py-3 text-xs leading-relaxed text-warning">
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning-soft px-3.5 py-3 text-xs leading-relaxed text-warning">
           <WarningCircle
             size={16}
             weight="regular"
@@ -106,7 +106,7 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-md border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+            className="w-full rounded-xl border border-border-strong bg-well/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -124,7 +124,7 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded-md border border-border-strong bg-paper py-2.5 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+              className="w-full rounded-xl border border-border-strong bg-well/60 py-2.5 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <button
               type="button"
@@ -144,11 +144,11 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
         {error ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs leading-relaxed text-danger"
+            className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs leading-relaxed text-danger"
           >
             <WarningCircle
               size={16}
-              weight="regular"
+              weight="bold"
               className="mt-0.5 shrink-0"
               aria-hidden="true"
             />
@@ -159,7 +159,7 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="tactile-press w-full rounded-md bg-forest px-4 py-2.5 text-sm font-medium text-paper hover:bg-forest-hover disabled:opacity-60"
+          className="btn-primary tactile-press w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
         >
           {submitting ? "Signing in..." : "Sign in"}
         </button>
@@ -169,14 +169,14 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
         {signUpAllowed ? (
           <span>
             Need an account?{" "}
-            <Link to="/sign-up" className="font-medium text-forest hover:underline">
+            <Link to="/sign-up" className="font-semibold text-primary hover:underline">
               Create one
             </Link>
           </span>
         ) : (
           <span>
             Private workspace mode.{" "}
-            <Link to="/sign-up" className="font-medium text-forest hover:underline">
+            <Link to="/sign-up" className="font-semibold text-primary hover:underline">
               About account access
             </Link>
           </span>

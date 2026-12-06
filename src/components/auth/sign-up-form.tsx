@@ -24,21 +24,21 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
 
   if (!signUpAllowed) {
     return (
-      <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
-        <div className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-forest-soft text-forest">
-          <LockSimple size={18} weight="regular" aria-hidden="true" />
+      <div className="surface-card rounded-2xl p-6 sm:p-8">
+        <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+          <LockSimple size={18} weight="bold" aria-hidden="true" />
         </div>
-        <h2 className="mt-4 font-serif text-2xl font-medium tracking-tight text-ink">
+        <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink">
           Private workspace
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
           Public registration is disabled for this ShipYard instance. The owner
           account is provisioned directly via{" "}
-          <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs font-mono text-ink">
+          <code className="rounded bg-well px-1.5 py-0.5 text-xs font-mono text-ink">
             pnpm seed:owner
           </code>{" "}
           and public signups can be enabled later with{" "}
-          <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs font-mono text-ink">
+          <code className="rounded bg-well px-1.5 py-0.5 text-xs font-mono text-ink">
             ALLOW_SIGNUPS=true
           </code>
           .
@@ -47,7 +47,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
         <div className="mt-6">
           <Link
             to="/sign-in"
-            className="tactile-press inline-flex w-full items-center justify-center rounded-md bg-forest px-4 py-2.5 text-sm font-medium text-paper hover:bg-forest-hover"
+            className="btn-primary tactile-press inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold"
           >
             Return to sign in
           </Link>
@@ -97,9 +97,9 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+    <div className="surface-card rounded-2xl p-6 sm:p-8">
       <div>
-        <h2 className="font-serif text-2xl font-medium tracking-tight text-ink">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
           Create your ShipYard account
         </h2>
         <p className="mt-1.5 text-sm text-ink-muted">
@@ -121,7 +121,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ayomikun Wahab-Jimoh"
-            className="w-full rounded-md border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+            className="w-full rounded-xl border border-border-strong bg-well/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -138,7 +138,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-md border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+            className="w-full rounded-xl border border-border-strong bg-well/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -157,7 +157,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="w-full rounded-md border border-border-strong bg-paper py-2.5 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+              className="w-full rounded-xl border border-border-strong bg-well/60 py-2.5 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <button
               type="button"
@@ -193,7 +193,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="tactile-press w-full rounded-md bg-forest px-4 py-2.5 text-sm font-medium text-paper hover:bg-forest-hover disabled:opacity-60"
+          className="btn-primary tactile-press w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
         >
           {submitting ? "Creating account..." : "Create account"}
         </button>
@@ -201,7 +201,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
 
       <div className="mt-6 border-t border-border pt-4 text-xs text-ink-muted">
         Already have an account?{" "}
-        <Link to="/sign-in" className="font-medium text-forest hover:underline">
+        <Link to="/sign-in" className="font-semibold text-primary hover:underline">
           Sign in
         </Link>
       </div>

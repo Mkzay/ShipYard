@@ -14,6 +14,7 @@ import {
   type ImportantDateType,
 } from "@/lib/dates.validation";
 import { inspectForSecrets } from "@/lib/secret-guard";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface DateFormModalProps {
   open: boolean;
@@ -156,27 +157,21 @@ export function DateFormModal({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor={`${baseId}-type`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Type
               </label>
-              <select
+              <CustomSelect
                 id={`${baseId}-type`}
                 value={form.type}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    type: e.target.value as ImportantDateType,
-                  }))
+                onChange={(val) =>
+                  setForm((f) => ({ ...f, type: val as ImportantDateType }))
                 }
-                className="w-full rounded-md border border-border-strong bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-              >
-                {IMPORTANT_DATE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {IMPORTANT_DATE_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </select>
+                options={IMPORTANT_DATE_TYPES.map((t) => ({
+                  value: t,
+                  label: IMPORTANT_DATE_TYPE_LABELS[t],
+                }))}
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -233,49 +228,37 @@ export function DateFormModal({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor={`${baseId}-project`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Linked project (optional)
               </label>
-              <select
+              <CustomSelect
                 id={`${baseId}-project`}
                 value={form.projectId}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, projectId: e.target.value }))
-                }
-                className="w-full rounded-md border border-border-strong bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-              >
-                <option value="">None</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setForm((f) => ({ ...f, projectId: val }))}
+                options={[
+                  { value: "", label: "None" },
+                  ...projects.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor={`${baseId}-service`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Linked service (optional)
               </label>
-              <select
+              <CustomSelect
                 id={`${baseId}-service`}
                 value={form.serviceId}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, serviceId: e.target.value }))
-                }
-                className="w-full rounded-md border border-border-strong bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-              >
-                <option value="">None</option>
-                {services.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setForm((f) => ({ ...f, serviceId: val }))}
+                options={[
+                  { value: "", label: "None" },
+                  ...services.map((s) => ({ value: s.id, label: s.name })),
+                ]}
+              />
             </div>
           </div>
 

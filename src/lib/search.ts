@@ -45,8 +45,8 @@ export type SearchResultItem =
       id: string;
       label: string;
       hint: string;
-      to: "/dashboard" | "/projects" | "/services" | "/dates" | "/data" | "/agent";
-      search?: { new?: true };
+      to: "/dashboard" | "/projects" | "/services" | "/dates" | "/data" | "/agent" | "/settings";
+      search?: { new?: true; tab?: "profile" | "appearance" | "data" };
     };
 
 export interface FilteredSearchSections {

@@ -1,24 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#1C4532" />
-  <rect x="2.25" y="2.25" width="27.5" height="27.5" rx="6" stroke="#F7F5F0" stroke-opacity="0.16" stroke-width="1" />
-  <!-- Geometric shipyard gantry & hull emblem -->
-  <path
-    d="M8.5 11.5H23.5M12 11.5V20.5M20 11.5V20.5"
-    stroke="#F7F5F0"
-    stroke-opacity="0.45"
-    stroke-width="1.6"
-    stroke-linecap="round"
-  />
-  <path
-    d="M16 7.5L22.5 13.5L16 17.5L9.5 13.5L16 7.5Z"
-    fill="#F7F5F0"
-  />
-  <path
-    d="M7.5 19.25L16 24.5L24.5 19.25"
-    stroke="#E8DFD1"
-    stroke-width="2.4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <circle cx="16" cy="13" r="1.65" fill="#1C4532" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
+  <defs>
+    <linearGradient id="syFavGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3E3BD1" />
+      <stop offset="100%" stop-color="#272496" />
+    </linearGradient>
+  </defs>
+  <rect width="44" height="44" rx="12" fill="url(#syFavGrad)" />
+  <rect x="1.5" y="1.5" width="41" height="41" rx="10.5" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1" />
+  <path d="M11 19L22 12.5L33 19L22 25.5L11 19Z" fill="#FFFFFF" />
+  <path d="M11 24.5L22 31L33 24.5" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14.5 29.5L22 34L29.5 29.5" stroke="#F26419" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="32.5" cy="11.5" r="4.5" fill="#F26419" stroke="#272496" stroke-width="1.6" />
 </svg>

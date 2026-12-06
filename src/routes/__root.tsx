@@ -7,6 +7,8 @@ import {
   createRootRoute,
 } from "@tanstack/react-router";
 import { ArrowLeft, WarningCircle } from "@phosphor-icons/react";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { ShipYardMark } from "@/components/app/shipyard-logo";
 import appCss from "@/styles/app.css?url";
 
 const SITE_URL = "https://shipyard.mkzay.workers.dev";
@@ -24,8 +26,8 @@ export const Route = createRootRoute({
         content:
           "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
       },
-      { name: "theme-color", content: "#F7F5F0" },
-      { name: "color-scheme", content: "light" },
+      { name: "theme-color", content: "#F5F7FC" },
+      { name: "color-scheme", content: "light dark" },
       { title: SITE_TITLE },
       { name: "description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
@@ -38,7 +40,7 @@ export const Route = createRootRoute({
       {
         property: "og:image:alt",
         content:
-          "ShipYard editorial preview showing project stack layers, dependencies, and status tracking.",
+          "ShipYard Indigo and Citrus architectural preview showing project systems, dependencies, and status tracking.",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: SITE_TITLE },
@@ -62,12 +64,12 @@ function RootErrorPage({ error }: { error: unknown }) {
       : "An unexpected error occurred while loading this page.";
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-paper px-5 text-center text-ink">
-      <div className="max-w-md rounded-lg border border-border bg-surface p-8">
-        <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-md bg-danger-soft text-danger">
-          <WarningCircle size={20} weight="regular" aria-hidden="true" />
+    <div className="blueprint-grid min-h-[100dvh] flex flex-col items-center justify-center bg-canvas px-5 text-center text-ink">
+      <div className="surface-card max-w-md rounded-2xl p-8">
+        <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-danger-soft text-danger">
+          <WarningCircle size={22} weight="regular" aria-hidden="true" />
         </div>
-        <h1 className="mt-4 font-serif text-2xl font-medium tracking-tight text-ink">
+        <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink">
           Something went wrong
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">{message}</p>
@@ -79,13 +81,13 @@ function RootErrorPage({ error }: { error: unknown }) {
                 window.location.reload();
               }
             }}
-            className="tactile-press inline-flex items-center rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover"
+            className="btn-primary tactile-press inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold"
           >
             Reload page
           </button>
           <Link
             to="/dashboard"
-            className="tactile-press inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-paper px-4 py-2 text-sm font-medium text-ink hover:border-ink"
+            className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:border-primary hover:text-primary"
           >
             <ArrowLeft size={15} weight="regular" aria-hidden="true" />
             <span>Back to dashboard</span>
@@ -98,12 +100,15 @@ function RootErrorPage({ error }: { error: unknown }) {
 
 function NotFoundPage() {
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-paper px-5 text-center text-ink">
-      <div className="max-w-md rounded-lg border border-border bg-surface p-8">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-forest">
+    <div className="blueprint-grid min-h-[100dvh] flex flex-col items-center justify-center bg-canvas px-5 text-center text-ink">
+      <div className="surface-card max-w-md rounded-2xl p-8">
+        <div className="mx-auto flex justify-center">
+          <ShipYardMark size={40} />
+        </div>
+        <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
           404
         </p>
-        <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink">
+        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink">
           Page not found
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -112,7 +117,7 @@ function NotFoundPage() {
         <div className="mt-6">
           <Link
             to="/"
-            className="tactile-press inline-flex items-center gap-2 rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover"
+            className="btn-primary tactile-press inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
           >
             <ArrowLeft size={15} weight="regular" aria-hidden="true" />
             <span>Back to ShipYard</span>
@@ -133,11 +138,12 @@ function RootComponent() {
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
-      <body className="min-h-[100dvh] bg-paper text-ink font-sans antialiased selection:bg-forest selection:text-paper">
+      <body className="min-h-[100dvh] bg-canvas text-ink font-sans antialiased selection:bg-primary selection:text-on-primary">
         {children}
         <Scripts />
       </body>

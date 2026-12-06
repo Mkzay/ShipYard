@@ -151,10 +151,10 @@ export function ServiceCombobox({
           setHighlightedIndex(0);
         }}
         onKeyDown={handleKeyDown}
-        className={`w-full rounded-md border bg-paper px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
+        className={`w-full rounded-xl border bg-surface px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
           hasError
             ? "border-danger focus:ring-danger/20"
-            : "border-border-strong focus:border-forest focus:ring-forest/20"
+            : "border-border-strong focus:border-primary focus:ring-primary/20"
         }`}
       />
 
@@ -166,7 +166,7 @@ export function ServiceCombobox({
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-md border border-border-strong bg-surface py-1 shadow-[0_12px_28px_-12px_rgba(13,13,11,0.22)]"
+          className="surface-popover popover-enter absolute left-0 right-0 top-full z-40 mt-1.5 max-h-56 overflow-y-auto rounded-xl p-1"
         >
           {matches.map((svc, idx) => {
             const highlighted = idx === highlightedIndex;

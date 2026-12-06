@@ -45,8 +45,8 @@ function ProjectDetailPage() {
 
   if (!project) {
     return (
-      <div className="mx-auto max-w-2xl rounded-lg border border-border bg-surface p-8 text-center">
-        <h2 className="font-serif text-xl font-medium text-ink">
+      <div className="mx-auto max-w-2xl surface-card rounded-2xl p-8 text-center">
+        <h2 className="font-display text-xl font-bold text-ink">
           Project not found
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
@@ -55,9 +55,9 @@ function ProjectDetailPage() {
         </p>
         <Link
           to="/projects"
-          className="tactile-press mt-5 inline-flex items-center gap-1.5 rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover"
+          className="btn-primary tactile-press mt-5 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold"
         >
-          <ArrowLeft size={15} weight="regular" aria-hidden="true" />
+          <ArrowLeft size={15} weight="bold" aria-hidden="true" />
           <span>Back to projects</span>
         </Link>
       </div>
@@ -79,46 +79,46 @@ function ProjectDetailPage() {
           <button
             type="button"
             onClick={() => setEditOpen(true)}
-            className="tactile-press inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-ink"
+            className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary"
           >
-            <PencilSimple size={14} weight="regular" aria-hidden="true" />
+            <PencilSimple size={14} weight="bold" aria-hidden="true" />
             <span>Edit project</span>
           </button>
           <button
             type="button"
             onClick={() => setDeleteOpen(true)}
-            className="tactile-press inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-danger hover:border-danger/40 hover:bg-danger-soft"
+            className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-danger hover:border-danger/40 hover:bg-danger-soft"
           >
-            <Trash size={14} weight="regular" aria-hidden="true" />
+            <Trash size={14} weight="bold" aria-hidden="true" />
             <span>Delete</span>
           </button>
         </div>
       </div>
 
-      <section className="rounded-lg border border-border bg-surface p-6">
+      <section className="surface-card rounded-2xl p-6">
         <div className="flex flex-wrap items-center gap-2">
           <ProjectStatusBadge status={project.status} />
           <ProjectSizeBadge size={project.size} />
           {project.category ? (
-            <span className="rounded-full border border-border bg-paper px-2.5 py-0.5 text-[11px] text-ink-muted">
+            <span className="rounded-full border border-border bg-well px-2.5 py-0.5 text-[11px] font-medium text-ink-muted">
               {project.category}
             </span>
           ) : null}
         </div>
 
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3.5 flex items-center gap-3.5">
           <ProjectSiteIcon
             url={project.liveUrl}
             name={project.name}
             size="lg"
           />
-          <h2 className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {project.name}
           </h2>
         </div>
 
         {project.description ? (
-          <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-ink-muted">
+          <p className="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-ink-muted">
             {project.description}
           </p>
         ) : null}
@@ -130,9 +130,9 @@ function ProjectDetailPage() {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest"
+                className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border bg-well px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary"
               >
-                <ArrowSquareOut size={14} weight="regular" aria-hidden="true" />
+                <ArrowSquareOut size={14} weight="bold" aria-hidden="true" />
                 <span>Live site</span>
               </a>
             ) : null}
@@ -141,9 +141,9 @@ function ProjectDetailPage() {
                 href={project.repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest"
+                className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border bg-well px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary"
               >
-                <GitBranch size={14} weight="regular" aria-hidden="true" />
+                <GitBranch size={14} weight="bold" aria-hidden="true" />
                 <span>Repository</span>
               </a>
             ) : null}

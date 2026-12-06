@@ -29,7 +29,7 @@ A calm project, tech-stack, dependency, and expiry-date ledger built to track wh
 - **Runtime / Edge Hosting:** Cloudflare Workers (`@cloudflare/vite-plugin`, `wrangler`)
 - **Database & ORM:** Neon Postgres (`@neondatabase/serverless`) + Drizzle ORM
 - **Auth:** Better Auth (`emailAndPassword`, `ALLOW_SIGNUPS="false"` single-owner lock, `user_id`-scoped schema)
-- **Styling & Icons:** Tailwind CSS v4 + `@phosphor-icons/react`
+- **Design System & Icons:** Tailwind CSS v4 (Indigo & Citrus tokens, Light default + Dark mode, `Bricolage Grotesque` + `Plus Jakarta Sans` + `JetBrains Mono`) + `@phosphor-icons/react`
 - **Testing:** Vitest
 
 ---
@@ -41,10 +41,10 @@ A calm project, tech-stack, dependency, and expiry-date ledger built to track wh
 | `/` | Public overview & interactive Secret Guard check |
 | `/sign-in`, `/sign-up` | Owner authentication |
 | `/dashboard` | Live status strip, projects without a stack, upcoming dates, top services, ledger |
-| `/projects`, `/projects/$projectId` | Searchable/paginated project ledger + Planned vs Actual stack builder |
+| `/projects`, `/projects/$projectId` | Visual Cards / Ledger views, live-URL site icons, Per-Layer Tech Stack builder & Planned vs Actual stacks |
 | `/services`, `/services/$serviceId` | Canonical providers & reverse-lookup dependency table |
 | `/dates` | Chronological expiry & plan review reminders (`Africa/Lagos`) |
-| `/data` | One-time idempotent Notion CSV import, starter seed, and CSV backup export |
+| `/settings`, `/data` | Profile & Account management, Light/Dark Appearance settings, Notion CSV import, starter seed & CSV exports |
 | `/agent` | Personal agent tokens, Agent Setup Prompt, Chat Agent Paste-JSON sync, MCP/OpenAPI snippets |
 | `/api/health` | Health & DB configuration readiness probe (exposes zero secrets) |
 | `/api/mcp` | Streamable HTTP MCP endpoint (`Authorization: Bearer sy_pat_...`) |
@@ -114,5 +114,6 @@ In the **Cloudflare Dashboard** → **Workers & Pages** → **`shipyard`** → *
 
 ---
 
-## Roadmap
-Post-v1 planned enhancements (Custom Brand Favicon, Open Graph Link Previews, Project Site Icons, and Per-Layer Technology/Framework Stack Tagging) are tracked in [docs/ROADMAP.md](./docs/ROADMAP.md).
+## Design System & Roadmap
+- Architecture tokens, color combinations, typography, and UX/IA standards are documented in [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
+- Post-v1 milestones and v2 backlog are tracked in [docs/ROADMAP.md](./docs/ROADMAP.md).

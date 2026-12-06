@@ -16,6 +16,7 @@ import { Route as AppAgentRouteImport } from './routes/_app/agent'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppDataRouteImport } from './routes/_app/data'
 import { Route as AppDatesRouteImport } from './routes/_app/dates'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -67,6 +68,11 @@ const AppDataRoute = AppDataRouteImport.update({
 const AppDatesRoute = AppDatesRouteImport.update({
   id: '/dates',
   path: '/dates',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthSignInRoute = AuthSignInRouteImport.update({
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/data': typeof AppDataRoute
   '/dates': typeof AppDatesRoute
+  '/settings': typeof AppSettingsRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/api/health': typeof ApiHealthRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/data': typeof AppDataRoute
   '/dates': typeof AppDatesRoute
+  '/settings': typeof AppSettingsRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/api/health': typeof ApiHealthRoute
@@ -229,6 +237,7 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/data': typeof AppDataRoute
   '/_app/dates': typeof AppDatesRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/api/health': typeof ApiHealthRoute
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/data'
     | '/dates'
+    | '/settings'
     | '/sign-in'
     | '/sign-up'
     | '/api/health'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/data'
     | '/dates'
+    | '/settings'
     | '/sign-in'
     | '/sign-up'
     | '/api/health'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/_app/data'
     | '/_app/dates'
+    | '/_app/settings'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
     | '/api/health'
@@ -398,6 +410,13 @@ declare module '@tanstack/react-router' {
       path: '/dates'
       fullPath: '/dates'
       preLoaderRoute: typeof AppDatesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/sign-in': {
@@ -541,6 +560,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppDataRoute: typeof AppDataRoute
   AppDatesRoute: typeof AppDatesRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
   AppServicesServiceIdRoute: typeof AppServicesServiceIdRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
@@ -552,6 +572,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppDataRoute: AppDataRoute,
   AppDatesRoute: AppDatesRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
   AppServicesServiceIdRoute: AppServicesServiceIdRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,

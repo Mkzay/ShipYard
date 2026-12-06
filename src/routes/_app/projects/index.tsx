@@ -7,9 +7,10 @@ import {
   CaretRight,
   FolderSimple,
   GitBranch,
-  MagnifyingGlass,
   PencilSimple,
   Plus,
+  Rows,
+  SquaresFour,
   Trash,
 } from "@phosphor-icons/react";
 import { listProjectsFn } from "@/lib/projects.functions";
@@ -26,6 +27,7 @@ import {
   type ProjectSize,
   type ProjectStatus,
 } from "@/lib/projects.validation";
+import { getTechStackCategoryLabel } from "@/lib/tech-stack";
 import {
   ProjectSizeBadge,
   ProjectStatusBadge,
@@ -33,13 +35,17 @@ import {
 import { ProjectFormModal } from "@/components/projects/project-form-modal";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
-import { getTechStackCategoryLabel } from "@/lib/tech-stack";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 interface ProjectsSearch {
   status?: ProjectStatus;
   new?: boolean;
   page?: number;
 }
+
+type ProjectsViewMode = "cards" | "ledger";
 
 export const Route = createFileRoute("/_app/projects/")({
   validateSearch: (search: Record<string, unknown>): ProjectsSearch => {
@@ -77,6 +83,7 @@ function ProjectsPage() {
 
   const [query, setQuery] = useState("");
   const [sizeFilter, setSizeFilter] = useState<ProjectSize | "all">("all");
+  const [viewMode, setViewMode] = useState<ProjectsViewMode>("cards");
   const [modalOpen, setModalOpen] = useState(Boolean(search.new));
   const [editingProject, setEditingProject] = useState<ProjectRecord | null>(
     null,
@@ -204,27 +211,38 @@ function ProjectsPage() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-medium text-ink-muted tabular-nums">
+          <p className="font-mono text-xs font-semibold text-primary tabular-nums">
             {projects.length} {projects.length === 1 ? "project" : "projects"}{" "}
             logged
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Projects
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="tactile-press inline-flex items-center gap-1.5 self-start rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover sm:self-auto"
-        >
-          <Plus size={16} weight="regular" aria-hidden="true" />
-          <span>New project</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <SegmentedControl
+            ariaLabel="Project layout view"
+            value={viewMode}
+            onChange={setViewMode}
+            options={[
+              { value: "cards", label: "Visual Cards", icon: SquaresFour },
+              { value: "ledger", label: "Ledger", icon: Rows },
+            ]}
+          />
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="btn-primary tactile-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm"
+          >
+            <Plus size={15} weight="bold" aria-hidden="true" />
+            <span>New project</span>
+          </button>
+        </div>
       </div>
 
       {/* Status filter pills + search/size controls */}
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="surface-card flex flex-col gap-3 rounded-2xl p-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Filter projects by status"
@@ -235,14 +253,14 @@ function ProjectsPage() {
             role="tab"
             aria-selected={!search.status}
             onClick={() => selectStatus(undefined)}
-            className={`tactile-press inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+            className={`tactile-press inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${
               !search.status
-                ? "border-forest bg-forest text-paper"
-                : "border-border bg-paper text-ink-muted hover:border-border-strong hover:text-ink"
+                ? "btn-primary border-transparent"
+                : "border-border bg-well text-ink-muted hover:border-border-strong hover:text-ink"
             }`}
           >
             <span>All</span>
-            <span className="tabular-nums opacity-80">{projects.length}</span>
+            <span className="font-mono tabular-nums opacity-80">{projects.length}</span>
           </button>
 
           {PROJECT_STATUSES.map((status) => {
@@ -254,14 +272,14 @@ function ProjectsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectStatus(status)}
-                className={`tactile-press inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+                className={`tactile-press inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${
                   active
-                    ? "border-forest bg-forest text-paper"
-                    : "border-border bg-paper text-ink-muted hover:border-border-strong hover:text-ink"
+                    ? "btn-primary border-transparent"
+                    : "border-border bg-well text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >
                 <span>{PROJECT_STATUS_LABELS[status]}</span>
-                <span className="tabular-nums opacity-80">
+                <span className="font-mono tabular-nums opacity-80">
                   {statusCounts[status]}
                 </span>
               </button>
@@ -270,79 +288,72 @@ function ProjectsPage() {
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative">
-            <MagnifyingGlass
-              size={15}
-              weight="regular"
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                resetPageParam();
-              }}
-              placeholder="Search name, tech, category..."
-              aria-label="Search projects"
-              className="w-full rounded-md border border-border-strong bg-paper py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 sm:w-56"
-            />
-          </div>
-
-          <select
-            value={sizeFilter}
-            onChange={(e) => {
-              setSizeFilter(e.target.value as ProjectSize | "all");
+          <SearchInput
+            value={query}
+            onChange={(val) => {
+              setQuery(val);
               resetPageParam();
             }}
-            aria-label="Filter by size"
-            className="rounded-md border border-border-strong bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-          >
-            <option value="all">All sizes</option>
-            {PROJECT_SIZES.map((size) => (
-              <option key={size} value={size}>
-                {PROJECT_SIZE_LABELS[size]}
-              </option>
-            ))}
-          </select>
+            placeholder="Search name, tech, category..."
+            ariaLabel="Search projects"
+            className="sm:w-60"
+          />
+
+          <CustomSelect
+            size="sm"
+            ariaLabel="Filter by size"
+            value={sizeFilter}
+            onChange={(val) => {
+              setSizeFilter(val as ProjectSize | "all");
+              resetPageParam();
+            }}
+            className="sm:w-36"
+            options={[
+              { value: "all", label: "All sizes" },
+              ...PROJECT_SIZES.map((size) => ({
+                value: size,
+                label: PROJECT_SIZE_LABELS[size],
+              })),
+            ]}
+          />
         </div>
       </div>
 
-      {/* Empty states or projects ledger */}
+      {/* Empty states or projects */}
       {projects.length === 0 ? (
-        <div className="rounded-lg border border-border bg-surface p-10 text-center">
-          <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-md bg-forest-soft text-forest">
-            <FolderSimple size={20} weight="regular" aria-hidden="true" />
+        <div className="surface-card rounded-2xl p-10 text-center">
+          <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <FolderSimple size={22} weight="bold" aria-hidden="true" />
           </div>
-          <h3 className="mt-4 font-serif text-xl font-medium text-ink">
+          <h3 className="mt-4 font-display text-xl font-bold text-ink">
             No projects logged yet
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
             Start with one live app or planned idea. You can attach services
-            and stack layers in the next step.
+            and technologies in the next step.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={openCreateModal}
-              className="tactile-press inline-flex items-center gap-1.5 rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover"
+              className="btn-primary tactile-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold"
             >
-              <Plus size={16} weight="regular" aria-hidden="true" />
+              <Plus size={16} weight="bold" aria-hidden="true" />
               <span>Add your first project</span>
             </button>
             <Link
-              to="/data"
-              className="tactile-press inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-paper px-4 py-2 text-sm font-medium text-ink hover:border-ink"
+              to="/settings"
+              search={{ tab: "data" }}
+              className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-well px-4 py-2 text-sm font-semibold text-ink hover:border-primary/60"
             >
-              <ArrowsLeftRight size={16} weight="regular" aria-hidden="true" />
+              <ArrowsLeftRight size={16} weight="bold" aria-hidden="true" />
               <span>Seed starter or import CSV</span>
             </Link>
           </div>
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="rounded-lg border border-border bg-surface p-8 text-center">
-          <p className="text-sm font-medium text-ink">
+        <div className="surface-card rounded-2xl p-8 text-center">
+          <p className="text-sm font-bold text-ink">
             No projects match your current filters
           </p>
           <p className="mx-auto mt-1 max-w-md text-xs text-ink-muted">
@@ -353,17 +364,140 @@ function ProjectsPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="tactile-press mt-3 rounded-md border border-border-strong bg-paper px-3.5 py-1.5 text-xs font-medium text-ink hover:border-ink"
+            className="tactile-press mt-3 rounded-xl border border-border-strong bg-well px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-primary"
           >
             Reset filters
           </button>
         </div>
+      ) : viewMode === "cards" ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {pagination.items.map((project) => (
+            <article
+              key={project.id}
+              className="surface-card hover-lift flex flex-col justify-between gap-4 rounded-2xl p-5 hover:border-primary/40"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <ProjectSiteIcon
+                      url={project.liveUrl}
+                      name={project.name}
+                      size="lg"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          to="/projects/$projectId"
+                          params={{ projectId: project.id }}
+                          className="truncate font-display text-base font-bold text-ink hover:text-primary hover:underline"
+                        >
+                          {project.name}
+                        </Link>
+                        {project.liveUrl ? (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`Open ${project.name} live URL`}
+                            aria-label={`Open ${project.name} live site`}
+                            className="shrink-0 text-ink-muted hover:text-primary"
+                          >
+                            <ArrowSquareOut size={14} weight="bold" aria-hidden="true" />
+                          </a>
+                        ) : null}
+                        {project.repoUrl ? (
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`Open ${project.name} repository`}
+                            aria-label={`Open ${project.name} repository`}
+                            className="shrink-0 text-ink-muted hover:text-primary"
+                          >
+                            <GitBranch size={14} weight="bold" aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <ProjectStatusBadge status={project.status} />
+                        <ProjectSizeBadge size={project.size} />
+                        {project.category ? (
+                          <span className="rounded-full border border-border bg-well px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                            {project.category}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {project.description ? (
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-ink-muted">
+                    {project.description}
+                  </p>
+                ) : null}
+
+                {project.techStack.length > 0 ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    {project.techStack.slice(0, 5).map((tech) => (
+                      <span
+                        key={`${tech.category}-${tech.name}`}
+                        className="rounded-lg border border-border bg-well px-2 py-0.5 text-[11px] font-semibold text-ink"
+                      >
+                        {tech.name}
+                      </span>
+                    ))}
+                    {project.techStack.length > 5 ? (
+                      <span className="font-mono text-[11px] font-semibold text-ink-muted">
+                        +{project.techStack.length - 5} more
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <Link
+                  to="/projects/$projectId"
+                  params={{ projectId: project.id }}
+                  className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
+                >
+                  {project.stackCount}{" "}
+                  {project.stackCount === 1 ? "service layer" : "service layers"}
+                </Link>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingProject(project);
+                      setModalOpen(true);
+                    }}
+                    aria-label={`Edit ${project.name}`}
+                    className="tactile-press inline-flex items-center gap-1 rounded-xl border border-border bg-well px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-primary/50 hover:text-primary"
+                  >
+                    <PencilSimple size={13} weight="bold" aria-hidden="true" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingProject(project)}
+                    aria-label={`Delete ${project.name}`}
+                    className="tactile-press inline-flex items-center rounded-xl border border-border bg-well p-1.5 text-ink-muted hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
+                  >
+                    <Trash size={14} weight="bold" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
-          <div className="hidden grid-cols-12 gap-3 border-b border-border bg-surface-muted/50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted md:grid">
+        <div className="surface-card overflow-hidden rounded-2xl">
+          <div className="hidden grid-cols-12 gap-3 border-b border-border bg-well/80 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted md:grid">
             <div className="col-span-5">Project</div>
             <div className="col-span-2">Status</div>
-            <div className="col-span-2">Size & Category</div>
+            <div className="col-span-2">Size &amp; Category</div>
             <div className="col-span-1 text-right">Stack</div>
             <div className="col-span-2 text-right">Actions</div>
           </div>
@@ -372,7 +506,7 @@ function ProjectsPage() {
             {pagination.items.map((project) => (
               <div
                 key={project.id}
-                className="grid grid-cols-1 gap-3 px-4 py-3.5 hover:bg-paper/60 md:grid-cols-12 md:items-center"
+                className="grid grid-cols-1 gap-3 px-4 py-3.5 transition-colors hover:bg-well/50 md:grid-cols-12 md:items-center"
               >
                 <div className="min-w-0 md:col-span-5">
                   <div className="flex items-start gap-2.5">
@@ -387,7 +521,7 @@ function ProjectsPage() {
                         <Link
                           to="/projects/$projectId"
                           params={{ projectId: project.id }}
-                          className="truncate text-sm font-semibold text-ink hover:text-forest hover:underline"
+                          className="truncate text-sm font-bold text-ink hover:text-primary hover:underline"
                         >
                           {project.name}
                         </Link>
@@ -398,13 +532,9 @@ function ProjectsPage() {
                             rel="noreferrer"
                             title={`Open ${project.name} live URL`}
                             aria-label={`Open ${project.name} live site`}
-                            className="shrink-0 text-ink-muted hover:text-forest"
+                            className="shrink-0 text-ink-muted hover:text-primary"
                           >
-                            <ArrowSquareOut
-                              size={14}
-                              weight="regular"
-                              aria-hidden="true"
-                            />
+                            <ArrowSquareOut size={14} weight="bold" aria-hidden="true" />
                           </a>
                         ) : null}
                         {project.repoUrl ? (
@@ -414,13 +544,9 @@ function ProjectsPage() {
                             rel="noreferrer"
                             title={`Open ${project.name} repository`}
                             aria-label={`Open ${project.name} repository`}
-                            className="shrink-0 text-ink-muted hover:text-forest"
+                            className="shrink-0 text-ink-muted hover:text-primary"
                           >
-                            <GitBranch
-                              size={14}
-                              weight="regular"
-                              aria-hidden="true"
-                            />
+                            <GitBranch size={14} weight="bold" aria-hidden="true" />
                           </a>
                         ) : null}
                       </div>
@@ -434,13 +560,13 @@ function ProjectsPage() {
                           {project.techStack.slice(0, 3).map((tech) => (
                             <span
                               key={`${tech.category}-${tech.name}`}
-                              className="rounded-md border border-border bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted"
+                              className="rounded-md border border-border bg-well px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted"
                             >
                               {tech.name}
                             </span>
                           ))}
                           {project.techStack.length > 3 ? (
-                            <span className="text-[10px] font-medium text-ink-muted">
+                            <span className="font-mono text-[10px] font-semibold text-ink-muted">
                               +{project.techStack.length - 3} more
                             </span>
                           ) : null}
@@ -463,12 +589,12 @@ function ProjectsPage() {
                       <ProjectSizeBadge size={project.size} />
                     </span>
                     {project.category ? (
-                      <span className="max-w-full truncate rounded-full border border-border bg-paper px-2 py-0.5 text-[11px] text-ink-muted">
+                      <span className="max-w-full truncate rounded-full border border-border bg-well px-2 py-0.5 text-[11px] text-ink-muted">
                         {project.category}
                       </span>
                     ) : null}
                   </div>
-                  <div className="text-xs text-ink-muted tabular-nums md:col-span-1 md:text-right">
+                  <div className="font-mono text-xs font-medium text-ink-muted tabular-nums md:col-span-1 md:text-right">
                     {project.stackCount}{" "}
                     {project.stackCount === 1 ? "layer" : "layers"}
                   </div>
@@ -482,18 +608,18 @@ function ProjectsPage() {
                       setModalOpen(true);
                     }}
                     aria-label={`Edit ${project.name}`}
-                    className="tactile-press inline-flex items-center gap-1 rounded-md border border-border bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-border-strong hover:text-ink"
+                    className="tactile-press inline-flex items-center gap-1 rounded-xl border border-border bg-well px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-primary/50 hover:text-primary"
                   >
-                    <PencilSimple size={13} weight="regular" aria-hidden="true" />
+                    <PencilSimple size={13} weight="bold" aria-hidden="true" />
                     <span>Edit</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeletingProject(project)}
                     aria-label={`Delete ${project.name}`}
-                    className="tactile-press inline-flex items-center rounded-md border border-border bg-paper p-1.5 text-ink-muted hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
+                    className="tactile-press inline-flex items-center rounded-xl border border-border bg-well p-1.5 text-ink-muted hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
                   >
-                    <Trash size={14} weight="regular" aria-hidden="true" />
+                    <Trash size={14} weight="bold" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -505,9 +631,9 @@ function ProjectsPage() {
       {filteredProjects.length > 0 && pagination.totalPages > 1 ? (
         <nav
           aria-label="Projects pagination"
-          className="flex flex-col items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3 sm:flex-row"
+          className="surface-card flex flex-col items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:flex-row"
         >
-          <p className="text-xs text-ink-muted tabular-nums">
+          <p className="font-mono text-xs text-ink-muted tabular-nums">
             Showing {pagination.startIndex}–{pagination.endIndex} of{" "}
             {pagination.totalItems} projects
           </p>
@@ -517,9 +643,9 @@ function ProjectsPage() {
               type="button"
               disabled={!pagination.hasPrev}
               onClick={() => goToPage(pagination.page - 1)}
-              className="tactile-press inline-flex items-center gap-1 rounded-md border border-border bg-paper px-2.5 py-1.5 text-xs font-medium text-ink hover:border-border-strong disabled:opacity-45"
+              className="tactile-press inline-flex items-center gap-1 rounded-xl border border-border bg-well px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50 disabled:opacity-45"
             >
-              <CaretLeft size={13} weight="regular" aria-hidden="true" />
+              <CaretLeft size={13} weight="bold" aria-hidden="true" />
               <span>Previous</span>
             </button>
 
@@ -534,10 +660,10 @@ function ProjectsPage() {
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => goToPage(pageNumber)}
-                  className={`tactile-press min-w-[32px] rounded-md border px-2 py-1.5 text-xs font-medium tabular-nums ${
+                  className={`tactile-press min-w-[32px] rounded-xl border px-2 py-1.5 font-mono text-xs font-semibold tabular-nums ${
                     active
-                      ? "border-forest bg-forest text-paper"
-                      : "border-border bg-paper text-ink-muted hover:border-border-strong hover:text-ink"
+                      ? "btn-primary border-transparent"
+                      : "border-border bg-well text-ink-muted hover:border-border-strong hover:text-ink"
                   }`}
                 >
                   {pageNumber}
@@ -549,10 +675,10 @@ function ProjectsPage() {
               type="button"
               disabled={!pagination.hasNext}
               onClick={() => goToPage(pagination.page + 1)}
-              className="tactile-press inline-flex items-center gap-1 rounded-md border border-border bg-paper px-2.5 py-1.5 text-xs font-medium text-ink hover:border-border-strong disabled:opacity-45"
+              className="tactile-press inline-flex items-center gap-1 rounded-xl border border-border bg-well px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50 disabled:opacity-45"
             >
               <span>Next</span>
-              <CaretRight size={13} weight="regular" aria-hidden="true" />
+              <CaretRight size={13} weight="bold" aria-hidden="true" />
             </button>
           </div>
         </nav>

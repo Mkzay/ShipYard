@@ -41,6 +41,8 @@ import {
   type StackPrefillRequest,
 } from "@/components/stack/quick-add-stack-bar";
 import { ServiceCombobox } from "@/components/stack/service-combobox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 type StackViewTab = "all" | "actual" | "planned" | "diff";
 
@@ -240,42 +242,17 @@ export function StackSection({
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Stack view mode"
-          className="flex flex-wrap gap-1.5"
-        >
-          {(
-            [
-              { id: "all", label: "All", count: entries.length },
-              { id: "actual", label: "Actual", count: actualCount },
-              { id: "planned", label: "Planned", count: plannedCount },
-              { id: "diff", label: "Planned vs Actual", count: diff.rows.length },
-            ] as const
-          ).map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`tactile-press inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
-                  active
-                    ? "border-forest bg-forest text-paper"
-                    : "border-border bg-paper text-ink-muted hover:border-border-strong hover:text-ink"
-                }`}
-              >
-                {tab.id === "diff" ? (
-                  <GitDiff size={13} weight="regular" aria-hidden="true" />
-                ) : null}
-                <span>{tab.label}</span>
-                <span className="tabular-nums opacity-80">{tab.count}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          ariaLabel="Stack view mode"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            { value: "all", label: "All", count: entries.length },
+            { value: "actual", label: "Actual", count: actualCount },
+            { value: "planned", label: "Planned", count: plannedCount },
+            { value: "diff", label: "Planned vs Actual", count: diff.rows.length, icon: GitDiff },
+          ]}
+        />
       </div>
 
       <QuickAddStackBar
@@ -457,20 +434,16 @@ export function StackSection({
                 <div key={entry.id} className="bg-paper/80 p-4 space-y-3">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
                     <div className="lg:col-span-3">
-                      <select
+                      <CustomSelect
+                        size="sm"
+                        ariaLabel="Edit layer"
                         value={editLayer}
-                        onChange={(e) =>
-                          setEditLayer(e.target.value as StackLayer)
-                        }
-                        aria-label="Edit layer"
-                        className="w-full rounded-md border border-border-strong bg-surface px-3 py-1.5 text-sm text-ink focus:border-forest focus:outline-none"
-                      >
-                        {STACK_LAYERS.map((l) => (
-                          <option key={l} value={l}>
-                            {STACK_LAYER_LABELS[l]}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => setEditLayer(val as StackLayer)}
+                        options={STACK_LAYERS.map((l) => ({
+                          value: l,
+                          label: STACK_LAYER_LABELS[l],
+                        }))}
+                      />
                     </div>
 
                     <div className="lg:col-span-4">
@@ -492,37 +465,30 @@ export function StackSection({
                     </div>
 
                     <div className="lg:col-span-2">
-                      <select
+                      <CustomSelect
+                        size="sm"
+                        ariaLabel="Edit plan"
                         value={editPlan}
-                        onChange={(e) =>
-                          setEditPlan(e.target.value as PlanTier)
-                        }
-                        aria-label="Edit plan"
-                        className="w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-sm text-ink focus:border-forest focus:outline-none"
-                      >
-                        {PLAN_TIERS.map((tier) => (
-                          <option key={tier} value={tier}>
-                            {PLAN_TIER_LABELS[tier]}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => setEditPlan(val as PlanTier)}
+                        options={PLAN_TIERS.map((tier) => ({
+                          value: tier,
+                          label: PLAN_TIER_LABELS[tier],
+                        }))}
+                      />
                     </div>
 
                     <div className="lg:col-span-3">
-                      <select
+                      <CustomSelect
+                        size="sm"
+                        ariaLabel="Edit state"
                         value={editState}
-                        onChange={(e) =>
-                          setEditState(e.target.value as StackEntryState)
-                        }
-                        aria-label="Edit state"
-                        className="w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-sm text-ink focus:border-forest focus:outline-none"
-                      >
-                        {STACK_ENTRY_STATES.map((st) => (
-                          <option key={st} value={st}>
-                            {STACK_ENTRY_STATE_LABELS[st]}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => setEditState(val as StackEntryState)}
+                        options={STACK_ENTRY_STATES.map((st) => ({
+                          value: st,
+                          label: STACK_ENTRY_STATE_LABELS[st],
+                          dotClass: st === "actual" ? "bg-live" : "bg-citrus",
+                        }))}
+                      />
                     </div>
                   </div>
 
