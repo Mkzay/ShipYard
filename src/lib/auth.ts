@@ -4,8 +4,14 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
 
-export function isSignUpAllowed(): boolean {
-  return process.env.ALLOW_SIGNUPS === "true";
+export function isSignUpAllowed(
+  raw: string | undefined = process.env.ALLOW_SIGNUPS,
+): boolean {
+  const normalized = raw?.trim().replace(/^["']|["']$/g, "").toLowerCase();
+  if (!normalized) {
+    return true;
+  }
+  return normalized !== "false" && normalized !== "0" && normalized !== "no";
 }
 
 function resolveAuthSecret(): string {

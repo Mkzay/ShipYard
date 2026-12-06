@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PROJECTS_PAGE_SIZE, paginateItems } from "@/lib/pagination";
+import {
+  DEFAULT_PROJECTS_PAGE_SIZE,
+  buildPageRange,
+  normalizePageSize,
+  paginateItems,
+} from "@/lib/pagination";
 
 describe("paginateItems", () => {
   it("slices page 1 and page 2 with accurate item bounds", () => {
@@ -64,5 +69,30 @@ describe("paginateItems", () => {
       hasPrev: false,
       hasNext: false,
     });
+  });
+});
+
+describe("normalizePageSize", () => {
+  it("accepts allowed preset numbers and strings, falling back cleanly", () => {
+    expect(normalizePageSize(20)).toBe(20);
+    expect(normalizePageSize("50")).toBe(50);
+    expect(normalizePageSize(" 100 ")).toBe(100);
+    expect(normalizePageSize("15")).toBe(10);
+    expect(normalizePageSize(undefined, 20)).toBe(20);
+    expect(normalizePageSize("abc")).toBe(10);
+  });
+});
+
+describe("buildPageRange", () => {
+  it("returns every page number when totalPages <= 7", () => {
+    expect(buildPageRange(1, 1)).toEqual([1]);
+    expect(buildPageRange(3, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(buildPageRange(4, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("inserts ellipsis cleanly for large page counts across start, middle, and end", () => {
+    expect(buildPageRange(2, 12)).toEqual([1, 2, 3, 4, "ellipsis", 12]);
+    expect(buildPageRange(6, 12)).toEqual([1, "ellipsis", 5, 6, 7, "ellipsis", 12]);
+    expect(buildPageRange(11, 12)).toEqual([1, "ellipsis", 9, 10, 11, 12]);
   });
 });

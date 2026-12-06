@@ -168,9 +168,9 @@ export function SignInForm({ dbConfigured, signUpAllowed }: SignInFormProps) {
       <div className="mt-6 border-t border-border pt-4 text-xs text-ink-muted">
         {signUpAllowed ? (
           <span>
-            Need an account?{" "}
+            New to Shipyard?{" "}
             <Link to="/sign-up" className="font-semibold text-primary hover:underline">
-              Create one
+              Create your workspace
             </Link>
           </span>
         ) : (

@@ -17,6 +17,7 @@ interface CustomSelectProps {
   placeholder?: string;
   disabled?: boolean;
   size?: "sm" | "md";
+  placement?: "bottom" | "top";
   error?: boolean;
   className?: string;
 }
@@ -34,6 +35,7 @@ export function CustomSelect({
   placeholder = "Select an option...",
   disabled = false,
   size = "md",
+  placement = "bottom",
   error = false,
   className = "",
 }: CustomSelectProps) {
@@ -174,7 +176,9 @@ export function CustomSelect({
           id={listboxId}
           role="listbox"
           aria-labelledby={triggerId}
-          className="surface-popover popover-enter absolute left-0 right-0 top-full z-40 mt-1.5 max-h-60 min-w-[11rem] overflow-y-auto rounded-xl p-1"
+          className={`surface-popover popover-enter absolute left-0 right-0 z-40 max-h-60 min-w-[11rem] overflow-y-auto rounded-xl p-1 ${
+            placement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"
+          }`}
         >
           {options.map((opt, idx) => {
             const isSelected = opt.value === value;

@@ -1,4 +1,4 @@
-import { Link, Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck } from "@phosphor-icons/react";
 import { getSessionFn } from "@/lib/auth.functions";
 import { ShipYardMark } from "@/components/app/shipyard-logo";
@@ -17,6 +17,9 @@ export const Route = createFileRoute("/_auth")({
 });
 
 function AuthLayout() {
+  const location = useLocation();
+  const authMode = location.pathname.includes("/sign-up") ? "sign-up" : "sign-in";
+
   return (
     <div className="blueprint-grid min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 bg-canvas text-ink">
       {/* Harbor Control Navy Panel (Desktop Left, Sticky Full Viewport) */}
@@ -54,9 +57,9 @@ function AuthLayout() {
             </p>
           </div>
 
-          {/* Framed Flat-Fill Harbor Illustration Card */}
-          <div className="overflow-hidden rounded-[20px] border border-[#FFFDF8]/16 bg-[var(--sky)] shadow-[0_20px_44px_-22px_rgba(10,20,36,0.6)]">
-            <AuthHarborIllustration variant="desktop" />
+          {/* Framed Harbor Control Blueprint Drafting Card (Distinct per Sign-In / Sign-Up) */}
+          <div className="overflow-hidden rounded-[20px] border border-[#FFFDF8]/18 bg-[#132640] shadow-[0_20px_44px_-22px_rgba(10,20,36,0.65)]">
+            <AuthHarborIllustration variant="desktop" mode={authMode} />
           </div>
         </div>
 
@@ -99,18 +102,24 @@ function AuthLayout() {
 
         <main className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 sm:py-8">
           <div className="w-full max-w-md space-y-4">
-            {/* Mobile & Tablet Harbor Illustration Banner */}
-            <div className="overflow-hidden rounded-[20px] border border-border bg-[var(--sky)] lg:hidden">
-              <div className="px-5 pt-4 pb-1">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.05em] text-[var(--ink-2)]">
+            {/* Mobile & Tablet Blueprint Drafting Banner */}
+            <div className="overflow-hidden rounded-[20px] border border-[#1F3A5F]/20 bg-[#132640] text-[#FFFDF8] lg:hidden">
+              <div className="px-5 pt-4 pb-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.05em] text-[#C9D6E6]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#E8604C]" aria-hidden="true" />
-                  <span>Harbor control · Zero credentials</span>
+                  <span>
+                    {authMode === "sign-up"
+                      ? "New workspace · Isolated ledger"
+                      : "Harbor blueprint · Zero credentials"}
+                  </span>
                 </span>
-                <p className="mt-1 font-display text-xl font-bold leading-snug tracking-tight text-ink">
-                  Your whole stack, on one screen.
+                <p className="mt-1 font-display text-lg font-bold leading-snug tracking-tight text-[#FFFDF8]">
+                  {authMode === "sign-up"
+                    ? "Provision your project & stack ledger."
+                    : "Your whole stack, mapped by layer."}
                 </p>
               </div>
-              <AuthHarborIllustration variant="compact" />
+              <AuthHarborIllustration variant="compact" mode={authMode} />
             </div>
 
             <Outlet />

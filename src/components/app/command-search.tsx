@@ -1,19 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  ArrowRight,
-  ArrowsLeftRight,
-  CalendarBlank,
-  FolderSimple,
-  GearSix,
-  MagnifyingGlass,
-  Plus,
-  SquaresFour,
-  Stack,
-  TerminalWindow,
-  X,
-} from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowsLeftRight, CalendarBlank, FolderSimple, GearSix, MagnifyingGlass, Plus, SquaresFour, Stack, TerminalWindow, X } from "@phosphor-icons/react";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 import {
   describeDateCountdown,
   formatPlainDateLagos,
@@ -262,43 +251,53 @@ export function CommandSearchModal({
   let cursor = 0;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-[10dvh] sm:p-4 sm:pt-[12dvh]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-    >
+    <PortalOverlay open={open} onClose={onClose}>
       <div
-        className="fixed inset-0 bg-ink/35 backdrop-blur-[1px]"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+        className="fixed inset-0 flex flex-col sm:items-center sm:justify-start sm:p-4 sm:pt-[12dvh]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <div
+          className="fixed inset-0 hidden bg-ink/35 backdrop-blur-[1px] sm:block"
+          onClick={onClose}
+          aria-hidden="true"
+        />
 
-      <div className="surface-popover relative z-10 flex max-h-[78dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl">
-        <h2 id={titleId} className="sr-only">
-          Quick search across projects, services, and dates
-        </h2>
+        <div className="surface-popover relative z-10 flex h-full w-full flex-col overflow-hidden bg-surface sm:h-auto sm:max-h-[78dvh] sm:max-w-xl sm:rounded-2xl">
+          <h2 id={titleId} className="sr-only">
+            Quick search across projects, services, and dates
+          </h2>
 
-        {/* Instant search bar */}
-        <div className="flex items-center gap-2.5 border-b border-border bg-surface px-4 py-3">
-          <MagnifyingGlass
-            size={18}
-            weight="bold"
-            className="shrink-0 text-primary"
-            aria-hidden="true"
-          />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects, tech, services, dates, or jump to..."
-            aria-label="Quick search"
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none"
-          />
+          {/* Instant search bar (16px font on mobile prevents iOS zoom, min-h-[44px] Back button) */}
+          <div className="flex shrink-0 items-center gap-2.5 border-b border-border bg-surface px-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3 sm:px-4 sm:py-3.5">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Back"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-xs font-semibold text-ink-muted hover:bg-well hover:text-ink sm:hidden"
+            >
+              <ArrowLeft size={16} weight="bold" aria-hidden="true" />
+              <span>Back</span>
+            </button>
+            <MagnifyingGlass
+              size={18}
+              weight="bold"
+              className="hidden shrink-0 text-primary sm:block"
+              aria-hidden="true"
+            />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search projects, tech, services, dates..."
+              aria-label="Quick search"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-muted/70 focus:outline-none sm:text-sm"
+            />
           {query ? (
             <button
               type="button"
@@ -590,7 +589,7 @@ export function CommandSearchModal({
         </div>
 
         {/* Keyboard footer */}
-        <div className="hidden items-center justify-between border-t border-border bg-paper/70 px-4 py-2 text-[11px] text-ink-muted sm:flex">
+        <div className="hidden items-center justify-between border-t border-border bg-canvas/70 px-4 py-2 text-[11px] text-ink-muted sm:flex">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Open</span>
@@ -599,5 +598,6 @@ export function CommandSearchModal({
         </div>
       </div>
     </div>
+    </PortalOverlay>
   );
 }

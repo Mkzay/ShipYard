@@ -158,15 +158,15 @@ const ApiAgentProjectsUpsertRoute = ApiAgentProjectsUpsertRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAgentServicesIndexRoute = ApiAgentServicesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ApiAgentServicesRoute,
+  id: '/api/agent/services/',
+  path: '/api/agent/services/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAgentServicesServiceIdRoute =
   ApiAgentServicesServiceIdRouteImport.update({
-    id: '/$serviceId',
-    path: '/$serviceId',
-    getParentRoute: () => ApiAgentServicesRoute,
+    id: '/api/agent/services/$serviceId',
+    path: '/api/agent/services/$serviceId',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiAgentStackEntryIdRoute = ApiAgentStackEntryIdRouteImport.update({
   id: '/api/agent/stack/$entryId',
@@ -356,9 +356,11 @@ export interface RootRouteChildren {
   ApiAgentProjectsProjectIdRoute: typeof ApiAgentProjectsProjectIdRoute
   ApiAgentProjectsBulkUpsertRoute: typeof ApiAgentProjectsBulkUpsertRoute
   ApiAgentProjectsUpsertRoute: typeof ApiAgentProjectsUpsertRoute
+  ApiAgentServicesServiceIdRoute: typeof ApiAgentServicesServiceIdRoute
   ApiAgentStackEntryIdRoute: typeof ApiAgentStackEntryIdRoute
   ApiAgentDatesIndexRoute: typeof ApiAgentDatesIndexRoute
   ApiAgentProjectsIndexRoute: typeof ApiAgentProjectsIndexRoute
+  ApiAgentServicesIndexRoute: typeof ApiAgentServicesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -533,17 +535,17 @@ declare module '@tanstack/react-router' {
     }
     '/api/agent/services/': {
       id: '/api/agent/services/'
-      path: '/'
+      path: '/api/agent/services'
       fullPath: '/api/agent/services/'
       preLoaderRoute: typeof ApiAgentServicesIndexRouteImport
-      parentRoute: typeof ApiAgentServicesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/agent/services/$serviceId': {
       id: '/api/agent/services/$serviceId'
-      path: '/$serviceId'
+      path: '/api/agent/services/$serviceId'
       fullPath: '/api/agent/services/$serviceId'
       preLoaderRoute: typeof ApiAgentServicesServiceIdRouteImport
-      parentRoute: typeof ApiAgentServicesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/agent/stack/$entryId': {
       id: '/api/agent/stack/$entryId'
@@ -605,9 +607,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAgentProjectsProjectIdRoute: ApiAgentProjectsProjectIdRoute,
   ApiAgentProjectsBulkUpsertRoute: ApiAgentProjectsBulkUpsertRoute,
   ApiAgentProjectsUpsertRoute: ApiAgentProjectsUpsertRoute,
+  ApiAgentServicesServiceIdRoute: ApiAgentServicesServiceIdRoute,
   ApiAgentStackEntryIdRoute: ApiAgentStackEntryIdRoute,
   ApiAgentDatesIndexRoute: ApiAgentDatesIndexRoute,
   ApiAgentProjectsIndexRoute: ApiAgentProjectsIndexRoute,
+  ApiAgentServicesIndexRoute: ApiAgentServicesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

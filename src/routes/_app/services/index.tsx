@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowSquareOut,
@@ -10,6 +10,11 @@ import {
   Trash,
 } from "@phosphor-icons/react";
 import { listServicesFn } from "@/lib/services.functions";
+import {
+  DEFAULT_PAGE_SIZE,
+  normalizePageSize,
+  paginateItems,
+} from "@/lib/pagination";
 import type { ServiceSummaryRecord } from "@/lib/services.validation";
 import {
   SERVICE_KINDS,
@@ -21,9 +26,38 @@ import { ServiceKindBadge } from "@/components/projects/project-badges";
 import { ServiceFormModal } from "@/components/services/service-form-modal";
 import { DeleteServiceDialog } from "@/components/services/delete-service-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
+import {
+  PaginationBar,
+  scrollWorkspaceToTop,
+} from "@/components/ui/pagination-bar";
 import { SearchInput } from "@/components/ui/search-input";
 
+interface ServicesSearch {
+  page?: number;
+  perPage?: number;
+}
+
 export const Route = createFileRoute("/_app/services/")({
+  validateSearch: (search: Record<string, unknown>): ServicesSearch => {
+    const rawPage = search.page;
+    let parsedPage: number | undefined;
+    if (typeof rawPage === "number" && Number.isInteger(rawPage) && rawPage >= 2) {
+      parsedPage = rawPage;
+    } else if (typeof rawPage === "string" && /^\d+$/.test(rawPage)) {
+      const n = Number.parseInt(rawPage, 10);
+      if (n >= 2) parsedPage = n;
+    }
+
+    const normalizedPerPage = normalizePageSize(
+      search.perPage,
+      DEFAULT_PAGE_SIZE,
+    );
+
+    return {
+      page: parsedPage,
+      perPage: normalizedPerPage !== DEFAULT_PAGE_SIZE ? normalizedPerPage : undefined,
+    };
+  },
   loader: () => listServicesFn(),
   component: ServicesPage,
 });
@@ -32,6 +66,8 @@ type UsageFilter = "all" | "in_use" | "unused";
 
 function ServicesPage() {
   const { services } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
 
   const [kindFilter, setKindFilter] = useState<ServiceKind | "all">("all");
   const [usageFilter, setUsageFilter] = useState<UsageFilter>("all");
@@ -73,11 +109,53 @@ function ServicesPage() {
     });
   }, [services, kindFilter, usageFilter, query]);
 
+  const pageSize = search.perPage ?? DEFAULT_PAGE_SIZE;
+  const pagination = useMemo(
+    () => paginateItems(filteredServices, search.page ?? 1, pageSize),
+    [filteredServices, search.page, pageSize],
+  );
+
+  function resetPageParam() {
+    if (search.page !== undefined) {
+      void navigate({
+        search: (prev) => ({
+          ...prev,
+          page: undefined,
+        }),
+        replace: true,
+      });
+    }
+  }
+
+  function goToPage(nextPage: number) {
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        page: nextPage > 1 ? nextPage : undefined,
+      }),
+    });
+    scrollWorkspaceToTop();
+  }
+
+  function changePageSize(nextSize: number) {
+    void navigate({
+      search: () => ({
+        page: undefined,
+        perPage: nextSize !== DEFAULT_PAGE_SIZE ? nextSize : undefined,
+      }),
+    });
+    scrollWorkspaceToTop();
+  }
+
   function resetFilters() {
     setKindFilter("all");
     setUsageFilter("all");
     setQuery("");
+    resetPageParam();
   }
+
+  const hasActiveFilters =
+    kindFilter !== "all" || usageFilter !== "all" || query.trim().length > 0;
 
   return (
     <div className="mx-auto max-w-[1180px] space-y-5">
@@ -105,26 +183,70 @@ function ServicesPage() {
         </button>
       </div>
 
-      {/* Filters & search */}
-      <div className="harbor-panel flex flex-col gap-3 rounded-[20px] p-3.5 lg:flex-row lg:items-center lg:justify-between">
+      {/* Two-row Harbor Filter & Search Toolbar */}
+      <div className="harbor-panel flex flex-col gap-3 rounded-[20px] p-4">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <SearchInput
+            value={query}
+            onChange={(val) => {
+              setQuery(val);
+              resetPageParam();
+            }}
+            placeholder="Search Neon, Paystack, Render..."
+            ariaLabel="Search services"
+            className="w-full sm:max-w-sm"
+          />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <CustomSelect
+              size="sm"
+              ariaLabel="Filter by usage"
+              value={usageFilter}
+              onChange={(val) => {
+                setUsageFilter(val as UsageFilter);
+                resetPageParam();
+              }}
+              className="w-full sm:w-44"
+              options={[
+                { value: "all", label: "All usage" },
+                { value: "in_use", label: "In use" },
+                { value: "unused", label: "Unused (0 projects)" },
+              ]}
+            />
+
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="tactile-press rounded-xl border border-border bg-well px-3 py-1.5 text-xs font-semibold text-ink-muted hover:border-primary/50 hover:text-ink"
+              >
+                Reset
+              </button>
+            ) : null}
+          </div>
+        </div>
+
         <div
           role="tablist"
           aria-label="Filter services by kind"
-          className="flex flex-wrap gap-1.5"
+          className="flex items-center gap-1.5 overflow-x-auto scroll-contain border-t border-border/75 pt-3 pb-0.5 sm:flex-wrap sm:overflow-visible"
         >
           <button
             type="button"
             role="tab"
             aria-selected={kindFilter === "all"}
-            onClick={() => setKindFilter("all")}
-            className={`tactile-press inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
+            onClick={() => {
+              setKindFilter("all");
+              resetPageParam();
+            }}
+            className={`tactile-press inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold ${
               kindFilter === "all"
-                ? "bg-[var(--navy)] text-[#FFFDF8]"
-                : "text-[var(--ink-2)] hover:bg-[#F1EADB] dark:hover:bg-well"
+                ? "border-transparent bg-[var(--navy)] text-[#FFFDF8]"
+                : "border-border bg-well/65 text-[var(--ink-2)] hover:border-border-strong hover:text-ink"
             }`}
           >
             <span>All</span>
-            <span className="tabular-nums opacity-80">{services.length}</span>
+            <span className="font-mono tabular-nums opacity-80">{services.length}</span>
           </button>
 
           {activeKinds.map((kind) => {
@@ -136,48 +258,28 @@ function ServicesPage() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setKindFilter(kind)}
-                className={`tactile-press inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
+                onClick={() => {
+                  setKindFilter(kind);
+                  resetPageParam();
+                }}
+                className={`tactile-press inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold ${
                   active
-                    ? "bg-[var(--navy)] text-[#FFFDF8]"
-                    : "text-[var(--ink-2)] hover:bg-[#F1EADB] dark:hover:bg-well"
+                    ? "border-transparent bg-[var(--navy)] text-[#FFFDF8]"
+                    : "border-border bg-well/65 text-[var(--ink-2)] hover:border-border-strong hover:text-ink"
                 }`}
               >
                 <span
-                  className="h-2 w-2 rounded-full"
+                  className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: kindMeta.dotColor }}
                   aria-hidden="true"
                 />
                 <span>{SERVICE_KIND_LABELS[kind]}</span>
-                <span className="tabular-nums opacity-80">
+                <span className="font-mono tabular-nums opacity-80">
                   {kindCounts.get(kind) ?? 0}
                 </span>
               </button>
             );
           })}
-        </div>
-
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <SearchInput
-            value={query}
-            onChange={setQuery}
-            placeholder="Search Neon, Paystack, Render..."
-            ariaLabel="Search services"
-            className="sm:w-56"
-          />
-
-          <CustomSelect
-            size="sm"
-            ariaLabel="Filter by usage"
-            value={usageFilter}
-            onChange={(val) => setUsageFilter(val as UsageFilter)}
-            className="sm:w-44"
-            options={[
-              { value: "all", label: "All usage" },
-              { value: "in_use", label: "In use" },
-              { value: "unused", label: "Unused (0 projects)" },
-            ]}
-          />
         </div>
       </div>
 
@@ -244,7 +346,7 @@ function ServicesPage() {
           </div>
 
           <div className="divide-y divide-border">
-            {filteredServices.map((svc) => (
+            {pagination.items.map((svc) => (
               <div
                 key={svc.id}
                 className="grid grid-cols-1 gap-3 px-4 py-3.5 hover:bg-paper/60 md:grid-cols-12 md:items-center"
@@ -338,6 +440,21 @@ function ServicesPage() {
           </div>
         </div>
       )}
+
+      <PaginationBar
+        page={pagination.page}
+        pageSize={pagination.pageSize}
+        totalItems={pagination.totalItems}
+        totalPages={pagination.totalPages}
+        startIndex={pagination.startIndex}
+        endIndex={pagination.endIndex}
+        hasPrev={pagination.hasPrev}
+        hasNext={pagination.hasNext}
+        itemLabel="services"
+        ariaLabel="Services pagination"
+        onPageChange={goToPage}
+        onPageSizeChange={changePageSize}
+      />
 
       <ServiceFormModal
         open={modalOpen}

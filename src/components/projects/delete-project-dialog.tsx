@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { WarningCircle, X } from "@phosphor-icons/react";
 import { deleteProjectFn } from "@/lib/projects.functions";
 import type { ProjectRecord } from "@/lib/projects.validation";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 
 interface DeleteProjectDialogProps {
   project: ProjectRecord | null;
@@ -64,8 +65,13 @@ export function DeleteProjectDialog({
   }
 
   return (
+    <PortalOverlay
+      open={Boolean(project)}
+      onClose={onClose}
+      dismissDisabled={deleting}
+    >
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -138,5 +144,6 @@ export function DeleteProjectDialog({
         </div>
       </div>
     </div>
+    </PortalOverlay>
   );
 }

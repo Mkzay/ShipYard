@@ -14,7 +14,9 @@ import {
   type ImportantDateType,
 } from "@/lib/dates.validation";
 import { inspectForSecrets } from "@/lib/secret-guard";
+import { CustomDatePicker } from "@/components/ui/custom-date-picker";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 
 interface DateFormModalProps {
   open: boolean;
@@ -75,17 +77,6 @@ export function DateFormModal({
     }
   }, [open, todayLagos, item]);
 
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && !submitting) {
-        onClose();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, submitting, onClose]);
-
   if (!open) return null;
 
   const isEditing = Boolean(item);
@@ -119,8 +110,9 @@ export function DateFormModal({
   }
 
   return (
+    <PortalOverlay open={open} onClose={onClose} dismissDisabled={submitting}>
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${baseId}-title`}
@@ -133,11 +125,11 @@ export function DateFormModal({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface shadow-[0_24px_60px_-20px_rgba(13,13,11,0.3)]">
+      <div className="surface-popover relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px]">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2
             id={`${baseId}-title`}
-            className="font-serif text-xl font-medium tracking-tight text-ink"
+            className="font-display text-xl font-bold tracking-tight text-ink"
           >
             {isEditing ? "Edit important date" : "Add important date"}
           </h2>
@@ -146,9 +138,9 @@ export function DateFormModal({
             onClick={onClose}
             disabled={submitting}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="rounded-xl p-1.5 text-ink-muted hover:bg-well hover:text-ink"
           >
-            <X size={18} weight="regular" aria-hidden="true" />
+            <X size={18} weight="bold" aria-hidden="true" />
           </button>
         </div>
 
@@ -177,23 +169,19 @@ export function DateFormModal({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor={`${baseId}-date`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Date (Africa/Lagos)
               </label>
-              <input
+              <CustomDatePicker
                 id={`${baseId}-date`}
-                type="date"
-                required
                 value={form.date}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, date: e.target.value }))
+                onChange={(nextDate) =>
+                  setForm((f) => ({ ...f, date: nextDate }))
                 }
-                className={`w-full rounded-md border bg-paper px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:ring-2 ${
-                  errorField === "date"
-                    ? "border-danger focus:ring-danger/20"
-                    : "border-border-strong focus:border-forest focus:ring-forest/20"
-                }`}
+                todayLagos={todayLagos}
+                disabled={submitting}
+                error={errorField === "date"}
               />
             </div>
           </div>
@@ -202,11 +190,11 @@ export function DateFormModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor={`${baseId}-note`}
-                className="text-sm font-medium text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Reminder note
               </label>
-              <span className="text-[11px] text-ink-muted">No secrets</span>
+              <span className="font-mono text-[11px] text-ink-muted">No secrets</span>
             </div>
             <input
               id={`${baseId}-note`}
@@ -216,10 +204,10 @@ export function DateFormModal({
               value={form.note}
               onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
               placeholder="e.g. wishcanvas.app domain renewal or Neon compute check"
-              className={`w-full rounded-md border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-xl border bg-well/60 px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:bg-surface focus:outline-none focus:ring-2 ${
                 noteGuard.blocked || errorField === "note"
                   ? "border-danger focus:ring-danger/20"
-                  : "border-border-strong focus:border-forest focus:ring-forest/20"
+                  : "border-border-strong focus:border-primary focus:ring-primary/20"
               }`}
             />
           </div>
@@ -282,14 +270,14 @@ export function DateFormModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="tactile-press rounded-md border border-border-strong bg-paper px-4 py-2 text-sm font-medium text-ink hover:border-ink disabled:opacity-60"
+              className="tactile-press min-h-[42px] rounded-xl border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:border-ink disabled:opacity-60"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || noteGuard.blocked}
-              className="tactile-press rounded-md bg-forest px-4 py-2 text-sm font-medium text-paper hover:bg-forest-hover disabled:opacity-60"
+              className="btn-coral tactile-press min-h-[42px] rounded-xl px-5 py-2 text-sm font-semibold disabled:opacity-60"
             >
               {submitting
                 ? "Saving..."
@@ -301,5 +289,6 @@ export function DateFormModal({
         </form>
       </div>
     </div>
+    </PortalOverlay>
   );
 }

@@ -16,7 +16,9 @@ import {
 import { createProjectFn, updateProjectFn } from "@/lib/projects.functions";
 import { inspectFieldsForSecrets } from "@/lib/secret-guard";
 import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
+import { ProjectUrlPreview } from "@/components/projects/project-url-preview";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 
 interface ProjectFormModalProps {
   open: boolean;
@@ -65,6 +67,9 @@ export function ProjectFormModal({
   const baseId = useId();
 
   const [form, setForm] = useState<ProjectInput>(() => toFormState(project));
+  const [debouncedLiveUrl, setDebouncedLiveUrl] = useState<string>(
+    () => toFormState(project).liveUrl,
+  );
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [categoryHighlight, setCategoryHighlight] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -115,12 +120,22 @@ export function ProjectFormModal({
 
   useEffect(() => {
     if (open) {
-      setForm(toFormState(project));
+      const next = toFormState(project);
+      setForm(next);
+      setDebouncedLiveUrl(next.liveUrl);
       setCategoryDropdownOpen(false);
       setError(null);
       setErrorField(null);
     }
   }, [open, project]);
+
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      setDebouncedLiveUrl(form.liveUrl);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [open, form.liveUrl]);
 
   useEffect(() => {
     if (!open) return;
@@ -183,8 +198,9 @@ export function ProjectFormModal({
   }
 
   return (
+    <PortalOverlay open={open} onClose={onClose} dismissDisabled={submitting}>
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${baseId}-title`}
@@ -491,6 +507,12 @@ export function ProjectFormModal({
             </div>
           </div>
 
+          <ProjectUrlPreview
+            url={debouncedLiveUrl}
+            name={form.name.trim() || "Project"}
+            variant="compact"
+          />
+
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label
@@ -556,5 +578,6 @@ export function ProjectFormModal({
         </form>
       </div>
     </div>
+    </PortalOverlay>
   );
 }

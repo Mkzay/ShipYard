@@ -39,6 +39,17 @@ export function getStoredThemePreference(): ThemePreference {
   }
 }
 
+function syncThemeColorMeta(resolved: ResolvedTheme) {
+  if (typeof document === "undefined") return;
+  const color = resolved === "dark" ? "#0E1724" : "#F6F1E7";
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
+  if (meta) {
+    meta.content = color;
+  }
+}
+
 export function applyThemePreference(pref: ThemePreference): ResolvedTheme {
   const resolved = resolveTheme(pref);
   if (typeof document !== "undefined") {
@@ -46,6 +57,7 @@ export function applyThemePreference(pref: ThemePreference): ResolvedTheme {
     root.dataset.theme = resolved;
     root.dataset.themePreference = pref;
     root.style.colorScheme = resolved;
+    syncThemeColorMeta(resolved);
   }
   if (typeof window !== "undefined") {
     try {
@@ -101,4 +113,4 @@ export function subscribeToThemeChanges(
  * Synchronous pre-paint initialization script injected into <head> to eliminate theme flash.
  * Always defaults to "light" unless "dark" or "system" (matching OS dark) was explicitly saved.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var p=localStorage.getItem(k);if(p!=="dark"&&p!=="system"){p="light";}var r=p==="dark"?"dark":(p==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var e=document.documentElement;e.dataset.theme=r;e.dataset.themePreference=p;e.style.colorScheme=r;}catch(_){document.documentElement.dataset.theme="light";document.documentElement.style.colorScheme="light";}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var p=localStorage.getItem(k);if(p!=="dark"&&p!=="system"){p="light";}var r=p==="dark"?"dark":(p==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var e=document.documentElement;e.dataset.theme=r;e.dataset.themePreference=p;e.style.colorScheme=r;var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute("content",r==="dark"?"#0E1724":"#F6F1E7");}}catch(_){document.documentElement.dataset.theme="light";document.documentElement.style.colorScheme="light";}})();`;

@@ -7,6 +7,7 @@ import {
   formatPlainDateLagos,
   type ImportantDateRecord,
 } from "@/lib/dates.validation";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 
 interface DeleteDateDialogProps {
   item: ImportantDateRecord | null;
@@ -61,8 +62,13 @@ export function DeleteDateDialog({ item, onClose }: DeleteDateDialogProps) {
   }
 
   return (
+    <PortalOverlay
+      open={Boolean(item)}
+      onClose={onClose}
+      dismissDisabled={deleting}
+    >
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -135,5 +141,6 @@ export function DeleteDateDialog({ item, onClose }: DeleteDateDialogProps) {
         </div>
       </div>
     </div>
+    </PortalOverlay>
   );
 }

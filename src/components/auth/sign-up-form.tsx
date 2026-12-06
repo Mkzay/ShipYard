@@ -100,10 +100,11 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
     <div className="harbor-panel rounded-[20px] p-6 sm:p-8">
       <div>
         <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
-          Create your Shipyard account
+          Create your Shipyard workspace
         </h2>
         <p className="mt-1.5 text-sm text-ink-muted">
-          Set up your personal project and stack ledger.
+          Create your private Shipyard workspace to track projects, stacks, and
+          renewals.
         </p>
       </div>
 
@@ -120,7 +121,7 @@ export function SignUpForm({ dbConfigured, signUpAllowed }: SignUpFormProps) {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ayomikun Wahab-Jimoh"
+            placeholder="Ada Lovelace"
             className="w-full rounded-xl border border-border-strong bg-well/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>

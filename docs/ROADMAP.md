@@ -4,7 +4,7 @@
 - **Framework**: TanStack Start (React 19, TypeScript)
 - **Hosting / Runtime**: Cloudflare Workers (`@cloudflare/vite-plugin`, `wrangler`)
 - **Database & ORM**: Neon Postgres (`@neondatabase/serverless` HTTP client) + Drizzle ORM
-- **Auth**: Better Auth (`emailAndPassword`, `ALLOW_SIGNUPS="false"` for single-owner v1, `user_id`-scoped schema ready for multi-user)
+- **Auth**: Better Auth (`emailAndPassword`, multi-user isolated workspaces enabled with `ALLOW_SIGNUPS="true"` by default, every table strictly scoped by `user_id`)
 - **Styling & Icons**: Tailwind CSS v4 (`#F7F5F0` paper, `#0D0D0B` ink, `#1C4532` forest green, `Playfair Display` + `DM Sans`) + `@phosphor-icons/react`
 - **Status Vocabulary**: `idea`, `building`, `live`, `paused`, `done`
 - **Notion Strategy**: One-time idempotent import + CSV fallback (standalone at runtime)

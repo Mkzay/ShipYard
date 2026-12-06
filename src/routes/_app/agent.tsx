@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { copyTextSafe } from "@/lib/clipboard";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Check,
@@ -152,13 +153,13 @@ function AgentSyncPage() {
   }
 
   async function handleCopy(target: CopyTarget, value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
+    const ok = await copyTextSafe(value);
+    if (ok) {
       setCopiedKey(target);
       window.setTimeout(() => {
         setCopiedKey((current) => (current === target ? null : current));
       }, 2000);
-    } catch {
+    } else {
       setActionError("Clipboard copy failed. Select and copy manually.");
     }
   }

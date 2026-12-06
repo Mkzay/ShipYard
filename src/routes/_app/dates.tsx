@@ -7,6 +7,7 @@ import {
   Trash,
 } from "@phosphor-icons/react";
 import { listImportantDatesFn } from "@/lib/dates.functions";
+import { DEFAULT_PAGE_SIZE, paginateItems } from "@/lib/pagination";
 import {
   IMPORTANT_DATE_TYPES,
   IMPORTANT_DATE_TYPE_LABELS,
@@ -24,6 +25,10 @@ import { DateTypeBadge } from "@/components/projects/project-badges";
 import { DateFormModal } from "@/components/dates/date-form-modal";
 import { DeleteDateDialog } from "@/components/dates/delete-date-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
+import {
+  PaginationBar,
+  scrollWorkspaceToTop,
+} from "@/components/ui/pagination-bar";
 import { SearchInput } from "@/components/ui/search-input";
 
 interface DatesSearch {
@@ -53,6 +58,8 @@ function DatesPage() {
   );
   const [horizonFilter, setHorizonFilter] = useState<HorizonFilter>("all");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
   const [modalOpen, setModalOpen] = useState(Boolean(search.new));
   const [editingItem, setEditingItem] = useState<ImportantDateRecord | null>(
     null,
@@ -102,6 +109,11 @@ function DatesPage() {
     });
   }, [dates, typeFilter, horizonFilter, query, todayLagos]);
 
+  const pagination = useMemo(
+    () => paginateItems(filteredDates, page, pageSize),
+    [filteredDates, page, pageSize],
+  );
+
   function closeModal() {
     setModalOpen(false);
     setEditingItem(null);
@@ -117,6 +129,7 @@ function DatesPage() {
     setTypeFilter("all");
     setHorizonFilter("all");
     setQuery("");
+    setPage(1);
   }
 
   return (
@@ -156,7 +169,10 @@ function DatesPage() {
             type="button"
             role="tab"
             aria-selected={typeFilter === "all"}
-            onClick={() => setTypeFilter("all")}
+            onClick={() => {
+              setTypeFilter("all");
+              setPage(1);
+            }}
             className={`tactile-press inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
               typeFilter === "all"
                 ? "bg-[var(--navy)] text-[#FFFDF8]"
@@ -176,7 +192,10 @@ function DatesPage() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTypeFilter(t)}
+                onClick={() => {
+                  setTypeFilter(t);
+                  setPage(1);
+                }}
                 className={`tactile-press inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
                   active
                     ? "bg-[var(--navy)] text-[#FFFDF8]"
@@ -200,7 +219,10 @@ function DatesPage() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <SearchInput
             value={query}
-            onChange={setQuery}
+            onChange={(val) => {
+              setQuery(val);
+              setPage(1);
+            }}
             placeholder="Search note, project, service..."
             ariaLabel="Search dates"
             className="sm:w-56"
@@ -210,7 +232,10 @@ function DatesPage() {
             size="sm"
             ariaLabel="Filter by timeframe"
             value={horizonFilter}
-            onChange={(val) => setHorizonFilter(val as HorizonFilter)}
+            onChange={(val) => {
+              setHorizonFilter(val as HorizonFilter);
+              setPage(1);
+            }}
             className="sm:w-40"
             options={[
               { value: "all", label: "All dates" },
@@ -276,7 +301,7 @@ function DatesPage() {
           </div>
 
           <div className="divide-y divide-border">
-            {filteredDates.map((item) => {
+            {pagination.items.map((item) => {
               const countdown = describeDateCountdown(item.date, todayLagos);
               return (
                 <div
@@ -367,6 +392,28 @@ function DatesPage() {
           </div>
         </div>
       )}
+
+      <PaginationBar
+        page={pagination.page}
+        pageSize={pagination.pageSize}
+        totalItems={pagination.totalItems}
+        totalPages={pagination.totalPages}
+        startIndex={pagination.startIndex}
+        endIndex={pagination.endIndex}
+        hasPrev={pagination.hasPrev}
+        hasNext={pagination.hasNext}
+        itemLabel="dates"
+        ariaLabel="Dates pagination"
+        onPageChange={(nextPage) => {
+          setPage(nextPage);
+          scrollWorkspaceToTop();
+        }}
+        onPageSizeChange={(nextSize) => {
+          setPageSize(nextSize);
+          setPage(1);
+          scrollWorkspaceToTop();
+        }}
+      />
 
       <DateFormModal
         open={modalOpen}

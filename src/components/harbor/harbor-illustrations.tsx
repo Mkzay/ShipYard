@@ -633,11 +633,15 @@ export function StormHarborIllustration({
 
 export function AuthHarborIllustration({
   variant = "desktop",
+  mode = "sign-in",
   className = "",
 }: {
   variant?: "desktop" | "compact";
+  mode?: "sign-in" | "sign-up";
   className?: string;
 }) {
+  const isSignUp = mode === "sign-up";
+
   if (variant === "compact") {
     return (
       <div
@@ -645,47 +649,196 @@ export function AuthHarborIllustration({
         className={`pointer-events-none select-none overflow-hidden ${className}`}
       >
         <svg
-          viewBox="0 0 360 130"
-          className="block h-[112px] w-full sm:h-[128px]"
-          preserveAspectRatio="xMidYMax slice"
+          viewBox="0 0 360 116"
+          className="block h-auto w-full"
+          preserveAspectRatio="xMidYMid meet"
           fill="none"
         >
-          <path
-            d="M0 92 Q90 70 190 88 T360 84 V130 H0 Z"
-            fill="var(--hills)"
+          <defs>
+            <pattern
+              id={`auth-grid-compact-${mode}`}
+              width="18"
+              height="18"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M18 0H0V18"
+                stroke="#CFE3EC"
+                strokeOpacity="0.1"
+                strokeWidth="1"
+              />
+            </pattern>
+          </defs>
+
+          <rect width="360" height="116" fill="#132640" />
+          <rect
+            width="360"
+            height="116"
+            fill={`url(#auth-grid-compact-${mode})`}
           />
-          <circle cx="298" cy="34" r="16" fill="#F2B84B" />
-          <g className="animate-cloud-drift">
-            <rect x="116" y="24" width="44" height="12" rx="6" fill="#FFFDF8" />
-            <rect x="128" y="18" width="22" height="10" rx="5" fill="#FFFDF8" />
-          </g>
-          {/* Compact Lighthouse */}
-          <g transform="translate(26, 26)">
-            <polygon
-              points="14,12 -30,2 -30,24 14,17"
-              fill="#F2B84B"
-              className="animate-lighthouse-beam"
-            />
-            <path d="M12 18H26L30 72H8L12 18Z" fill="#FFFDF8" />
-            <path d="M10 46H28L28.8 56H9.2L10 46Z" fill="#E8604C" />
-            <rect x="13" y="8" width="12" height="9" rx="1.5" fill="#1F3A5F" />
-            <circle cx="19" cy="12.5" r="2.4" fill="#F2B84B" />
-            <path d="M11 8L19 1L27 8H11Z" fill="#E8604C" />
-          </g>
-          <ContainerShipSvgGroup x={144} y={50} scale={0.78} />
-          <g className="animate-wave-back">
-            <path
-              d="M0 94 Q24 85 48 94 T96 94 T144 94 T192 94 T240 94 T288 94 T336 94 T384 94 T432 94 T480 94 V130 H0 Z"
-              fill="var(--sea-light)"
-              fillOpacity="0.72"
-            />
-          </g>
-          <g className="animate-wave-front">
-            <path
-              d="M0 103 Q24 95 48 103 T96 103 T144 103 T192 103 T240 103 T288 103 T336 103 T384 103 T432 103 T480 103 V130 H0 Z"
-              fill="var(--sea-deep)"
-            />
-          </g>
+
+          {/* Registration ticks */}
+          <path
+            d="M14 14V22M14 14H22M346 14V22M346 14H338"
+            stroke="#F2B84B"
+            strokeOpacity="0.55"
+            strokeWidth="1.2"
+          />
+
+          {isSignUp ? (
+            <>
+              {/* Compact Dry-Dock Slipway Gantry + Modular Stack Plates */}
+              <g transform="translate(26, 22)">
+                <rect x="6" y="4" width="6" height="68" rx="2" fill="#2F6699" />
+                <rect x="118" y="4" width="6" height="68" rx="2" fill="#2F6699" />
+                <rect x="2" y="4" width="126" height="6" rx="2" fill="#5B95C4" />
+                <line
+                  x1="65"
+                  y1="10"
+                  x2="65"
+                  y2="28"
+                  stroke="#F2B84B"
+                  strokeWidth="1.5"
+                  strokeDasharray="3 3"
+                />
+                <rect
+                  x="26"
+                  y="28"
+                  width="78"
+                  height="11"
+                  rx="3.5"
+                  fill="#E8604C"
+                />
+                <rect
+                  x="22"
+                  y="42"
+                  width="86"
+                  height="11"
+                  rx="3.5"
+                  fill="#F2B84B"
+                />
+                <rect
+                  x="18"
+                  y="56"
+                  width="94"
+                  height="11"
+                  rx="3.5"
+                  fill="#6FA287"
+                />
+                <rect
+                  x="0"
+                  y="72"
+                  width="130"
+                  height="4"
+                  rx="2"
+                  fill="#CFE3EC"
+                  fillOpacity="0.35"
+                />
+              </g>
+
+              {/* Connected Berth Nodes */}
+              <path
+                d="M168 58H218M218 58L244 34M218 58L244 58M218 58L244 82"
+                stroke="#7FB2D8"
+                strokeWidth="1.4"
+                className="animate-harbor-dash"
+              />
+              <circle cx="218" cy="58" r="5" fill="#1F3A5F" stroke="#E8604C" strokeWidth="2" />
+              {[
+                { y: 34, label: "HOST", color: "#E8604C" },
+                { y: 58, label: "DATA", color: "#6FA287" },
+                { y: 82, label: "AUTH", color: "#7FB2D8" },
+              ].map((node) => (
+                <g key={node.label} transform={`translate(248, ${node.y - 10})`}>
+                  <rect
+                    width="84"
+                    height="20"
+                    rx="6"
+                    fill="#1B3354"
+                    stroke={node.color}
+                    strokeOpacity="0.7"
+                    strokeWidth="1.2"
+                  />
+                  <circle cx="11" cy="10" r="3" fill={node.color} />
+                  <text
+                    x="20"
+                    y="13"
+                    fill="#FFFDF8"
+                    fontFamily="ui-monospace, monospace"
+                    fontSize="8.5"
+                    letterSpacing="0.06em"
+                  >
+                    {node.label}
+                  </text>
+                </g>
+              ))}
+            </>
+          ) : (
+            <>
+              {/* Compact Nautical Compass & Layered Blueprint Stack */}
+              <g transform="translate(68, 58)">
+                <circle
+                  r="34"
+                  stroke="#5B95C4"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 4"
+                />
+                <circle
+                  r="22"
+                  stroke="#7FB2D8"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M0 -30L6 0L0 30L-6 0Z"
+                  fill="#FFFDF8"
+                  fillOpacity="0.16"
+                />
+                <polygon points="0,-28 5,0 -5,0" fill="#E8604C" />
+                <polygon points="0,28 5,0 -5,0" fill="#5B95C4" />
+                <circle r="4" fill="#F2B84B" />
+              </g>
+
+              <path
+                d="M110 58H160"
+                stroke="#F2B84B"
+                strokeWidth="1.4"
+                className="animate-harbor-dash"
+              />
+
+              {/* Compact 4-Layer Blueprint Stack Plates */}
+              {[
+                { y: 20, w: 124, label: "UI LAYER", dot: "#E8604C" },
+                { y: 40, w: 138, label: "API HOST", dot: "#F2B84B" },
+                { y: 60, w: 152, label: "POSTGRES", dot: "#6FA287" },
+                { y: 80, w: 166, label: "ZERO SECRETS", dot: "#7FB2D8" },
+              ].map((row) => (
+                <g key={row.label} transform={`translate(166, ${row.y})`}>
+                  <rect
+                    width={row.w}
+                    height="15"
+                    rx="4"
+                    fill="#1B3354"
+                    stroke="#5B95C4"
+                    strokeOpacity="0.45"
+                    strokeWidth="1"
+                  />
+                  <circle cx="10" cy="7.5" r="2.8" fill={row.dot} />
+                  <text
+                    x="18"
+                    y="10.5"
+                    fill="#FFFDF8"
+                    fontFamily="ui-monospace, monospace"
+                    fontSize="8"
+                    letterSpacing="0.06em"
+                  >
+                    {row.label}
+                  </text>
+                </g>
+              ))}
+            </>
+          )}
         </svg>
       </div>
     );
@@ -697,62 +850,322 @@ export function AuthHarborIllustration({
       className={`pointer-events-none select-none overflow-hidden ${className}`}
     >
       <svg
-        viewBox="0 0 460 190"
-        className="block h-[168px] w-full xl:h-[190px]"
-        preserveAspectRatio="xMidYMax slice"
+        viewBox="0 0 460 212"
+        className="block h-auto w-full"
+        preserveAspectRatio="xMidYMid meet"
         fill="none"
       >
-        <path
-          d="M0 134 Q115 104 240 130 T460 126 V190 H0 Z"
-          fill="var(--hills)"
+        <defs>
+          <pattern
+            id={`auth-grid-desktop-${mode}`}
+            width="20"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M20 0H0V20"
+              stroke="#CFE3EC"
+              strokeOpacity="0.1"
+              strokeWidth="1"
+            />
+          </pattern>
+        </defs>
+
+        <rect width="460" height="212" fill="#132640" />
+        <rect
+          width="460"
+          height="212"
+          fill={`url(#auth-grid-desktop-${mode})`}
         />
-        <circle cx="380" cy="48" r="22" fill="#F2B84B" />
-        <g className="animate-cloud-drift">
-          <rect x="132" y="34" width="54" height="15" rx="7.5" fill="#FFFDF8" />
-          <rect x="146" y="26" width="28" height="11" rx="5.5" fill="#FFFDF8" />
-          <rect x="278" y="48" width="42" height="12" rx="6" fill="#FFFDF8" />
-        </g>
 
-        {/* Left Lighthouse */}
-        <g transform="translate(34, 34)">
-          <polygon
-            points="16,14 -38,2 -38,28 16,20"
-            fill="#F2B84B"
-            className="animate-lighthouse-beam"
-          />
-          <rect x="10" y="96" width="32" height="14" rx="2" fill="#1F3A5F" />
-          <path d="M14 22H34L38 96H10L14 22Z" fill="#FFFDF8" />
-          <path d="M12 62H36L37 74H11L12 62Z" fill="#E8604C" />
-          <rect x="15" y="10" width="18" height="11" rx="1.5" fill="#1F3A5F" />
-          <circle cx="24" cy="15.5" r="3" fill="#F2B84B" />
-          <path d="M13 10L24 1L35 10H13Z" fill="#E8604C" />
-        </g>
+        {/* Blueprint Corner Brackets & Monospace Technical Stamps */}
+        <path
+          d="M16 24V16H24M436 16H444V24M16 188V196H24M436 196H444V188"
+          stroke="#F2B84B"
+          strokeOpacity="0.55"
+          strokeWidth="1.4"
+        />
+        <text
+          x="26"
+          y="30"
+          fill="#7FB2D8"
+          fillOpacity="0.7"
+          fontFamily="ui-monospace, monospace"
+          fontSize="8.5"
+          letterSpacing="0.08em"
+        >
+          {isSignUp ? "SLIPWAY BLUEPRINT · MULTI-TENANT" : "HARBOR BLUEPRINT · N 06°27'"}
+        </text>
+        <text
+          x="432"
+          y="30"
+          textAnchor="end"
+          fill="#F2B84B"
+          fillOpacity="0.75"
+          fontFamily="ui-monospace, monospace"
+          fontSize="8.5"
+          letterSpacing="0.08em"
+        >
+          0 CREDENTIALS
+        </text>
 
-        {/* Center Sailing Container Ship */}
-        <ContainerShipSvgGroup x={148} y={84} scale={1.04} />
+        {isSignUp ? (
+          <>
+            {/* Left: Precision Dry-Dock Slipway Gantry */}
+            <g transform="translate(28, 46)">
+              {/* Gantry Frame */}
+              <rect x="10" y="10" width="7" height="122" rx="2" fill="#2F6699" />
+              <rect x="174" y="10" width="7" height="122" rx="2" fill="#2F6699" />
+              <rect x="4" y="8" width="184" height="8" rx="3" fill="#5B95C4" />
+              <circle cx="96" cy="12" r="4.5" fill="#F2B84B" />
 
-        {/* Right Dock Pier Silhouette */}
-        <g transform="translate(392, 62)">
-          <rect x="34" y="6" width="7" height="72" rx="1.5" fill="#1F3A5F" />
-          <rect x="4" y="10" width="52" height="5" rx="1.5" fill="#E8604C" />
-          <rect x="16" y="15" width="2" height="18" fill="#1F3A5F" />
-          <rect x="0" y="72" width="68" height="10" rx="1.5" fill="#1F3A5F" />
-        </g>
+              {/* Hoist Cables */}
+              <line
+                x1="70"
+                y1="16"
+                x2="70"
+                y2="46"
+                stroke="#F2B84B"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+              />
+              <line
+                x1="122"
+                y1="16"
+                x2="122"
+                y2="46"
+                stroke="#F2B84B"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+              />
 
-        {/* Ocean Wave Layers */}
-        <g className="animate-wave-back">
-          <path
-            d="M0 140 Q28 128 56 140 T112 140 T168 140 T224 140 T280 140 T336 140 T392 140 T448 140 T504 140 T560 140 V190 H0 Z"
-            fill="var(--sea-light)"
-            fillOpacity="0.72"
-          />
-        </g>
-        <g className="animate-wave-front">
-          <path
-            d="M0 152 Q28 142 56 152 T112 152 T168 152 T224 152 T280 152 T336 152 T392 152 T448 152 T504 152 T560 152 V190 H0 Z"
-            fill="var(--sea-deep)"
-          />
-        </g>
+              {/* Modular Stack Decks */}
+              <g className="animate-crane-lift">
+                <rect
+                  x="42"
+                  y="44"
+                  width="108"
+                  height="18"
+                  rx="5"
+                  fill="#E8604C"
+                />
+                <circle cx="55" cy="53" r="3" fill="#FFFDF8" />
+                <text
+                  x="64"
+                  y="56"
+                  fill="#FFFDF8"
+                  fontFamily="ui-monospace, monospace"
+                  fontSize="8.5"
+                  letterSpacing="0.06em"
+                >
+                  FRONTEND HOST
+                </text>
+              </g>
+
+              <rect x="34" y="70" width="124" height="18" rx="5" fill="#F2B84B" />
+              <circle cx="47" cy="79" r="3" fill="#1F3A5F" />
+              <text
+                x="56"
+                y="82"
+                fill="#1F3A5F"
+                fontFamily="ui-monospace, monospace"
+                fontSize="8.5"
+                fontWeight="700"
+                letterSpacing="0.06em"
+              >
+                BACKEND API
+              </text>
+
+              <rect x="26" y="94" width="140" height="18" rx="5" fill="#6FA287" />
+              <circle cx="39" cy="103" r="3" fill="#FFFDF8" />
+              <text
+                x="48"
+                y="106"
+                fill="#FFFDF8"
+                fontFamily="ui-monospace, monospace"
+                fontSize="8.5"
+                letterSpacing="0.06em"
+              >
+                POSTGRES LEDGER
+              </text>
+
+              {/* Berth Rail Base */}
+              <rect
+                x="0"
+                y="126"
+                width="192"
+                height="6"
+                rx="3"
+                fill="#CFE3EC"
+                fillOpacity="0.28"
+              />
+              <text
+                x="14"
+                y="142"
+                fill="#7FB2D8"
+                fontFamily="ui-monospace, monospace"
+                fontSize="7.5"
+              >
+                BERTH 01
+              </text>
+              <text
+                x="136"
+                y="142"
+                fill="#7FB2D8"
+                fontFamily="ui-monospace, monospace"
+                fontSize="7.5"
+              >
+                ISOLATED TENANT
+              </text>
+            </g>
+
+            {/* Right: Architectural Vector Fan-Out to Stack Nodes */}
+            <path
+              d="M226 112H272M272 112L302 68M272 112L302 98M272 112L302 128M272 112L302 158"
+              stroke="#7FB2D8"
+              strokeOpacity="0.7"
+              strokeWidth="1.5"
+              className="animate-harbor-dash"
+            />
+            <circle
+              cx="272"
+              cy="112"
+              r="7"
+              fill="#1F3A5F"
+              stroke="#E8604C"
+              strokeWidth="2.5"
+            />
+
+            {[
+              { y: 56, name: "DOMAIN & DNS", color: "#7FB2D8" },
+              { y: 86, name: "HOSTING STACK", color: "#E8604C" },
+              { y: 116, name: "RENEWAL RADAR", color: "#F2B84B" },
+              { y: 146, name: "MCP SYNC", color: "#6FA287" },
+            ].map((item) => (
+              <g key={item.name} transform={`translate(306, ${item.y})`}>
+                <rect
+                  width="126"
+                  height="22"
+                  rx="7"
+                  fill="#1B3354"
+                  stroke={item.color}
+                  strokeOpacity="0.65"
+                  strokeWidth="1.2"
+                />
+                <circle cx="12" cy="11" r="3.5" fill={item.color} />
+                <text
+                  x="22"
+                  y="14"
+                  fill="#FFFDF8"
+                  fontFamily="ui-monospace, monospace"
+                  fontSize="8.5"
+                  letterSpacing="0.05em"
+                >
+                  {item.name}
+                </text>
+              </g>
+            ))}
+          </>
+        ) : (
+          <>
+            {/* Left: Nautical Compass & Radar Bearing Dial */}
+            <g transform="translate(106, 114)">
+              <circle
+                r="58"
+                stroke="#5B95C4"
+                strokeOpacity="0.3"
+                strokeWidth="1.2"
+                strokeDasharray="5 5"
+              />
+              <circle
+                r="42"
+                stroke="#7FB2D8"
+                strokeOpacity="0.55"
+                strokeWidth="1.4"
+              />
+              <circle
+                r="22"
+                stroke="#F2B84B"
+                strokeOpacity="0.35"
+                strokeWidth="1"
+              />
+
+              {/* Cardinal Ticks */}
+              <path
+                d="M0 -64V-54M0 54V64M-64 0H-54M54 0H64"
+                stroke="#CFE3EC"
+                strokeOpacity="0.6"
+                strokeWidth="1.4"
+              />
+
+              {/* Compass Star */}
+              <polygon points="0,-46 8,0 -8,0" fill="#E8604C" />
+              <polygon points="0,46 8,0 -8,0" fill="#3E7CB1" />
+              <polygon points="30,0 0,6 0,-6" fill="#FFFDF8" fillOpacity="0.22" />
+              <polygon points="-30,0 0,6 0,-6" fill="#FFFDF8" fillOpacity="0.22" />
+              <circle r="5.5" fill="#F2B84B" />
+              <circle r="2.2" fill="#132640" />
+            </g>
+
+            {/* Signal Link from Compass to Stack Architecture Deck */}
+            <path
+              d="M172 114H222M222 114L242 66M222 114L242 98M222 114L242 130M222 114L242 162"
+              stroke="#F2B84B"
+              strokeOpacity="0.7"
+              strokeWidth="1.5"
+              className="animate-harbor-dash"
+            />
+            <circle cx="222" cy="114" r="5" fill="#F2B84B" />
+
+            {/* Right: Layered Stack Blueprint Plates */}
+            {[
+              { y: 54, w: 186, tag: "FRONTEND", name: "TanStack · Vercel", dot: "#E8604C" },
+              { y: 86, w: 186, tag: "BACKEND", name: "Workers · Hono", dot: "#F2B84B" },
+              { y: 118, w: 186, tag: "DATABASE", name: "Neon · Postgres", dot: "#6FA287" },
+              { y: 150, w: 186, tag: "GUARD", name: "Secret Check Pass", dot: "#7FB2D8" },
+            ].map((plate) => (
+              <g key={plate.tag} transform={`translate(246, ${plate.y})`}>
+                <rect
+                  width={plate.w}
+                  height="24"
+                  rx="7"
+                  fill="#1B3354"
+                  stroke="#5B95C4"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.2"
+                />
+                <rect
+                  x="0"
+                  y="0"
+                  width="5"
+                  height="24"
+                  rx="2.5"
+                  fill={plate.dot}
+                />
+                <text
+                  x="13"
+                  y="15"
+                  fill="#7FB2D8"
+                  fontFamily="ui-monospace, monospace"
+                  fontSize="7.5"
+                  letterSpacing="0.06em"
+                >
+                  {plate.tag}
+                </text>
+                <text
+                  x="68"
+                  y="15"
+                  fill="#FFFDF8"
+                  fontFamily="system-ui, sans-serif"
+                  fontSize="9.5"
+                  fontWeight="600"
+                >
+                  {plate.name}
+                </text>
+              </g>
+            ))}
+          </>
+        )}
       </svg>
     </div>
   );

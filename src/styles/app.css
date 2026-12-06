@@ -243,12 +243,28 @@
   }
 }
 
-.safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
+@layer utilities {
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+.scroll-contain {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .scroll-contain {
+    scrollbar-width: none;
+  }
+  .scroll-contain::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Warm paper canvas for Harbor Control */

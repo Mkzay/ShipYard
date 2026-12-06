@@ -14,6 +14,7 @@ import {
 } from "@/lib/stack.validation";
 import { inspectFieldsForSecrets } from "@/lib/secret-guard";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 
 interface ServiceFormModalProps {
   open: boolean;
@@ -116,8 +117,9 @@ export function ServiceFormModal({
   }
 
   return (
+    <PortalOverlay open={open} onClose={onClose} dismissDisabled={submitting}>
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${baseId}-title`}
@@ -287,5 +289,6 @@ export function ServiceFormModal({
         </form>
       </div>
     </div>
+    </PortalOverlay>
   );
 }

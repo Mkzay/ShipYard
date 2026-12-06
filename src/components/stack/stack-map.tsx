@@ -22,6 +22,7 @@ import {
 } from "@/lib/stack.validation";
 import { getHarborLayerColor } from "@/lib/harbor-layers";
 import { ServiceKindBadge } from "@/components/projects/project-badges";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 import {
   GhostShipHullIllustration,
   LayerFlagIcon,
@@ -294,11 +295,21 @@ export function StackMap({
         </section>
 
         {/* Copy Stack Modal */}
-        {copyModalOpen ? (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <PortalOverlay
+          open={copyModalOpen}
+          onClose={() => setCopyModalOpen(false)}
+          dismissDisabled={copyingId !== null}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 flex items-center justify-center p-4"
+          >
             <div
               className="fixed inset-0 bg-ink/40 backdrop-blur-[1px]"
-              onClick={() => setCopyModalOpen(false)}
+              onClick={() => {
+                if (copyingId === null) setCopyModalOpen(false);
+              }}
               aria-hidden="true"
             />
             <div className="surface-popover popover-enter relative z-10 w-full max-w-md rounded-[20px] p-6">
@@ -314,8 +325,9 @@ export function StackMap({
                 <button
                   type="button"
                   onClick={() => setCopyModalOpen(false)}
+                  disabled={copyingId !== null}
                   aria-label="Close modal"
-                  className="rounded-lg p-1 text-ink-muted hover:bg-well hover:text-ink"
+                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-lg p-1 text-ink-muted hover:bg-well hover:text-ink"
                 >
                   <X size={16} weight="bold" aria-hidden="true" />
                 </button>
@@ -331,7 +343,7 @@ export function StackMap({
                 </div>
               ) : null}
 
-              <div className="mt-4 max-h-64 space-y-2 overflow-y-auto">
+              <div className="mt-4 max-h-64 space-y-2 overflow-y-auto scroll-contain">
                 {copySourceProjects.length === 0 ? (
                   <p className="rounded-[12px] border border-dashed border-border px-4 py-6 text-center text-xs text-ink-muted">
                     No other projects have stack layers yet. Use &ldquo;Add
@@ -344,7 +356,7 @@ export function StackMap({
                       type="button"
                       disabled={copyingId !== null}
                       onClick={() => void handleCopyFromProject(source.id)}
-                      className="flex w-full items-center justify-between gap-3 rounded-[12px] border border-border bg-canvas px-4 py-3 text-left transition-colors hover:border-citrus hover:bg-[var(--highlight)] disabled:opacity-60"
+                      className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[12px] border border-border bg-canvas px-4 py-3 text-left transition-colors hover:border-citrus hover:bg-[var(--highlight)] disabled:opacity-60"
                     >
                       <span className="truncate font-semibold text-sm text-ink">
                         {source.name}
@@ -360,7 +372,7 @@ export function StackMap({
               </div>
             </div>
           </div>
-        ) : null}
+        </PortalOverlay>
       </>
     );
   }

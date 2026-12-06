@@ -8,6 +8,7 @@ import {
   Trash,
 } from "@phosphor-icons/react";
 import { getServiceDetailFn } from "@/lib/services.functions";
+import { useContextualBack } from "@/lib/nav-history";
 import {
   PLAN_TIER_LABELS,
   SERVICE_KIND_LABELS,
@@ -33,6 +34,10 @@ type StateFilter = "all" | StackEntryState;
 function ServiceDetailPage() {
   const service = Route.useLoaderData();
   const navigate = useNavigate();
+  const { label: backLabel, goBack } = useContextualBack({
+    to: "/services",
+    label: "Services",
+  });
 
   const [stateFilter, setStateFilter] = useState<StateFilter>("all");
   const [editOpen, setEditOpen] = useState(false);
@@ -81,13 +86,14 @@ function ServiceDetailPage() {
   return (
     <div className="mx-auto max-w-[1160px] space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to="/services"
+        <button
+          type="button"
+          onClick={goBack}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
         >
           <ArrowLeft size={14} weight="regular" aria-hidden="true" />
-          <span>All services</span>
-        </Link>
+          <span>{backLabel}</span>
+        </button>
 
         <div className="flex items-center gap-2">
           <button

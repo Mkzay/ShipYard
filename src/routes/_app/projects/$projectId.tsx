@@ -11,6 +11,7 @@ import { getProjectByIdFn, listProjectsFn } from "@/lib/projects.functions";
 import { getProjectStackFn } from "@/lib/stack.functions";
 import { describeDateCountdown } from "@/lib/dates.validation";
 import { slugifyProjectName } from "@/lib/harbor-layers";
+import { useContextualBack } from "@/lib/nav-history";
 import {
   ProjectCategoryBadge,
   ProjectSizeBadge,
@@ -19,6 +20,7 @@ import {
 import { ProjectFormModal } from "@/components/projects/project-form-modal";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
+import { ProjectUrlPreview } from "@/components/projects/project-url-preview";
 import { TechStackSection } from "@/components/projects/tech-stack-section";
 import { MiniShipTileIllustration } from "@/components/harbor/harbor-illustrations";
 import { StackMap } from "@/components/stack/stack-map";
@@ -57,6 +59,10 @@ function ProjectDetailPage() {
     copySourceProjects,
   } = Route.useLoaderData();
   const navigate = useNavigate();
+  const { label: backLabel, goBack } = useContextualBack({
+    to: "/projects",
+    label: "Projects",
+  });
 
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -117,13 +123,14 @@ function ProjectDetailPage() {
     <div className="mx-auto max-w-[1160px] space-y-6">
       {/* Breadcrumb Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to="/dashboard"
+        <button
+          type="button"
+          onClick={goBack}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
         >
           <ArrowLeft size={14} weight="regular" aria-hidden="true" />
-          <span>Overview</span>
-        </Link>
+          <span>{backLabel}</span>
+        </button>
 
         <p className="font-mono text-xs text-ink-muted">
           projects / {projectSlug}
@@ -247,6 +254,13 @@ function ProjectDetailPage() {
           </div>
         </section>
       ) : null}
+
+      {/* Deployed Live URL Preview */}
+      <ProjectUrlPreview
+        url={project.liveUrl}
+        name={project.name}
+        variant="detail"
+      />
 
       {/* Visual Interactive Stack Map (+ Empty Hull State) */}
       <StackMap

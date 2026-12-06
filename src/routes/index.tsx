@@ -84,7 +84,7 @@ const TICKER_ITEMS = [
 ];
 
 function LandingPage() {
-  const { session } = Route.useLoaderData();
+  const { session, signUpAllowed } = Route.useLoaderData();
   const isSignedIn = Boolean(session);
 
   return (
@@ -117,12 +117,36 @@ function LandingPage() {
 
           <div className="flex items-center gap-2.5">
             <ThemeToggle compact />
-            <Link
-              to={isSignedIn ? "/dashboard" : "/sign-in"}
-              className="btn-coral tactile-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-[12px] px-5 py-2.5 text-sm font-semibold"
-            >
-              <span>{isSignedIn ? "Open fleet" : "Launch"}</span>
-            </Link>
+            {isSignedIn ? (
+              <Link
+                to="/dashboard"
+                className="btn-coral tactile-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-[12px] px-5 py-2.5 text-sm font-semibold"
+              >
+                <span>Open fleet</span>
+              </Link>
+            ) : signUpAllowed ? (
+              <>
+                <Link
+                  to="/sign-in"
+                  className="hidden sm:inline-flex items-center rounded-[12px] px-3.5 py-2 text-sm font-semibold text-ink hover:bg-well"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/sign-up"
+                  className="btn-coral tactile-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-[12px] px-5 py-2.5 text-sm font-semibold"
+                >
+                  <span>Get started</span>
+                </Link>
+              </>
+            ) : (
+              <Link
+                to="/sign-in"
+                className="btn-coral tactile-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-[12px] px-5 py-2.5 text-sm font-semibold"
+              >
+                <span>Launch</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -189,10 +213,22 @@ function LandingPage() {
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  to={isSignedIn ? "/dashboard" : "/sign-in"}
+                  to={
+                    isSignedIn
+                      ? "/dashboard"
+                      : signUpAllowed
+                        ? "/sign-up"
+                        : "/sign-in"
+                  }
                   className="btn-navy tactile-press inline-flex items-center gap-2 rounded-[12px] px-5 py-3 text-sm font-semibold"
                 >
-                  <span>{isSignedIn ? "Open Shipyard" : "Launch Shipyard"}</span>
+                  <span>
+                    {isSignedIn
+                      ? "Open Shipyard"
+                      : signUpAllowed
+                        ? "Create free workspace"
+                        : "Launch Shipyard"}
+                  </span>
                   <ArrowRight size={15} weight="bold" aria-hidden="true" />
                 </Link>
                 <a
@@ -260,10 +296,22 @@ function LandingPage() {
             </p>
             <div className="relative z-10 mt-6">
               <Link
-                to={isSignedIn ? "/dashboard" : "/sign-in"}
+                to={
+                  isSignedIn
+                    ? "/dashboard"
+                    : signUpAllowed
+                      ? "/sign-up"
+                      : "/sign-in"
+                }
                 className="btn-sun tactile-press inline-flex items-center gap-2 rounded-[12px] px-6 py-3 text-sm font-semibold"
               >
-                <span>{isSignedIn ? "Open Shipyard" : "Launch Shipyard"}</span>
+                <span>
+                  {isSignedIn
+                    ? "Open Shipyard"
+                    : signUpAllowed
+                      ? "Create your workspace"
+                      : "Launch Shipyard"}
+                </span>
                 <ArrowRight size={15} weight="bold" aria-hidden="true" />
               </Link>
             </div>

@@ -3,8 +3,6 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowSquareOut,
   ArrowsLeftRight,
-  CaretLeft,
-  CaretRight,
   FolderSimple,
   GitBranch,
   PencilSimple,
@@ -16,6 +14,7 @@ import {
 import { listProjectsFn } from "@/lib/projects.functions";
 import {
   DEFAULT_PROJECTS_PAGE_SIZE,
+  normalizePageSize,
   paginateItems,
 } from "@/lib/pagination";
 import {
@@ -40,7 +39,12 @@ import {
 import { ProjectFormModal } from "@/components/projects/project-form-modal";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
+import { ProjectUrlPreview } from "@/components/projects/project-url-preview";
 import { CustomSelect } from "@/components/ui/custom-select";
+import {
+  PaginationBar,
+  scrollWorkspaceToTop,
+} from "@/components/ui/pagination-bar";
 import { SearchInput } from "@/components/ui/search-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
@@ -48,6 +52,7 @@ interface ProjectsSearch {
   status?: ProjectStatus;
   new?: boolean;
   page?: number;
+  perPage?: number;
 }
 
 type ProjectsViewMode = "cards" | "ledger";
@@ -71,10 +76,19 @@ export const Route = createFileRoute("/_app/projects/")({
       if (n >= 2) parsedPage = n;
     }
 
+    const normalizedPerPage = normalizePageSize(
+      search.perPage,
+      DEFAULT_PROJECTS_PAGE_SIZE,
+    );
+
     return {
       status,
       new: openNew ? true : undefined,
       page: parsedPage,
+      perPage:
+        normalizedPerPage !== DEFAULT_PROJECTS_PAGE_SIZE
+          ? normalizedPerPage
+          : undefined,
     };
   },
   loader: () => listProjectsFn(),
@@ -141,14 +155,15 @@ function ProjectsPage() {
     });
   }, [projects, search.status, sizeFilter, query]);
 
+  const pageSize = search.perPage ?? DEFAULT_PROJECTS_PAGE_SIZE;
   const pagination = useMemo(
     () =>
       paginateItems(
         filteredProjects,
         search.page ?? 1,
-        DEFAULT_PROJECTS_PAGE_SIZE,
+        pageSize,
       ),
-    [filteredProjects, search.page],
+    [filteredProjects, search.page, pageSize],
   );
 
   function goToPage(nextPage: number) {
@@ -159,9 +174,20 @@ function ProjectsPage() {
         new: undefined,
       }),
     });
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    scrollWorkspaceToTop();
+  }
+
+  function changePageSize(nextSize: number) {
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        page: undefined,
+        perPage:
+          nextSize !== DEFAULT_PROJECTS_PAGE_SIZE ? nextSize : undefined,
+        new: undefined,
+      }),
+    });
+    scrollWorkspaceToTop();
   }
 
   function resetPageParam() {
@@ -392,6 +418,12 @@ function ProjectsPage() {
               className="harbor-panel harbor-panel-interactive flex flex-col justify-between gap-4 rounded-[20px] p-5"
             >
               <div>
+                <ProjectUrlPreview
+                  url={project.liveUrl}
+                  name={project.name}
+                  variant="card"
+                  className="mb-3.5"
+                />
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
                     <ProjectSiteIcon
@@ -635,61 +667,20 @@ function ProjectsPage() {
         </div>
       )}
 
-      {filteredProjects.length > 0 && pagination.totalPages > 1 ? (
-        <nav
-          aria-label="Projects pagination"
-          className="surface-card flex flex-col items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:flex-row"
-        >
-          <p className="font-mono text-xs text-ink-muted tabular-nums">
-            Showing {pagination.startIndex}–{pagination.endIndex} of{" "}
-            {pagination.totalItems} projects
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <button
-              type="button"
-              disabled={!pagination.hasPrev}
-              onClick={() => goToPage(pagination.page - 1)}
-              className="tactile-press inline-flex items-center gap-1 rounded-xl border border-border bg-well px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50 disabled:opacity-45"
-            >
-              <CaretLeft size={13} weight="bold" aria-hidden="true" />
-              <span>Previous</span>
-            </button>
-
-            {Array.from(
-              { length: pagination.totalPages },
-              (_, idx) => idx + 1,
-            ).map((pageNumber) => {
-              const active = pageNumber === pagination.page;
-              return (
-                <button
-                  key={pageNumber}
-                  type="button"
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => goToPage(pageNumber)}
-                  className={`tactile-press min-w-[32px] rounded-xl border px-2 py-1.5 font-mono text-xs font-semibold tabular-nums ${
-                    active
-                      ? "btn-primary border-transparent"
-                      : "border-border bg-well text-ink-muted hover:border-border-strong hover:text-ink"
-                  }`}
-                >
-                  {pageNumber}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              disabled={!pagination.hasNext}
-              onClick={() => goToPage(pagination.page + 1)}
-              className="tactile-press inline-flex items-center gap-1 rounded-xl border border-border bg-well px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50 disabled:opacity-45"
-            >
-              <span>Next</span>
-              <CaretRight size={13} weight="bold" aria-hidden="true" />
-            </button>
-          </div>
-        </nav>
-      ) : null}
+      <PaginationBar
+        page={pagination.page}
+        pageSize={pagination.pageSize}
+        totalItems={pagination.totalItems}
+        totalPages={pagination.totalPages}
+        startIndex={pagination.startIndex}
+        endIndex={pagination.endIndex}
+        hasPrev={pagination.hasPrev}
+        hasNext={pagination.hasNext}
+        itemLabel="projects"
+        ariaLabel="Projects pagination"
+        onPageChange={goToPage}
+        onPageSizeChange={changePageSize}
+      />
 
       <ProjectFormModal
         open={modalOpen}

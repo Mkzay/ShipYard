@@ -7,6 +7,7 @@ import {
   buildServiceDeletionGuard,
   type ServiceSummaryRecord,
 } from "@/lib/services.validation";
+import { PortalOverlay } from "@/components/ui/portal-overlay";
 
 interface DeleteServiceDialogProps {
   service: ServiceSummaryRecord | null;
@@ -74,8 +75,13 @@ export function DeleteServiceDialog({
   }
 
   return (
+    <PortalOverlay
+      open={Boolean(service)}
+      onClose={onClose}
+      dismissDisabled={deleting}
+    >
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -163,5 +169,6 @@ export function DeleteServiceDialog({
         </div>
       </div>
     </div>
+    </PortalOverlay>
   );
 }
