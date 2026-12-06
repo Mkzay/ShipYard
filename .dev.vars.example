@@ -1,0 +1,9 @@
+DATABASE_URL="postgresql://user:password@ep-example.us-east-2.aws.neon.tech/shipyard?sslmode=require"
+BETTER_AUTH_SECRET="replace-with-32-plus-char-random-secret"
+BETTER_AUTH_URL="http://localhost:3000"
+# Optional comma-separated extra origins when deploying behind a custom domain + workers.dev preview
+BETTER_AUTH_TRUSTED_ORIGINS=""
+ALLOW_SIGNUPS="false"
+OWNER_NAME="Ayomikun Wahab-Jimoh"
+OWNER_EMAIL="you@example.com"
+OWNER_PASSWORD="change-me-strong-password"
