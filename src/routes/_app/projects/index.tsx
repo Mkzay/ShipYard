@@ -33,6 +33,7 @@ import {
 import { ProjectFormModal } from "@/components/projects/project-form-modal";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { ProjectSiteIcon } from "@/components/projects/project-site-icon";
+import { getTechStackCategoryLabel } from "@/lib/tech-stack";
 
 interface ProjectsSearch {
   status?: ProjectStatus;
@@ -119,7 +120,10 @@ function ProjectsPage() {
         project.techStack.some(
           (tech) =>
             tech.name.toLowerCase().includes(needle) ||
-            tech.category.toLowerCase().includes(needle),
+            tech.category.toLowerCase().includes(needle) ||
+            getTechStackCategoryLabel(tech.category)
+              .toLowerCase()
+              .includes(needle),
         )
       );
     });

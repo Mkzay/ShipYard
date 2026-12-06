@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { WarningCircle, X } from "@phosphor-icons/react";
+import { Check, Plus, WarningCircle, X } from "@phosphor-icons/react";
 import {
+  DEFAULT_PROJECT_CATEGORIES,
   PROJECT_SIZES,
   PROJECT_SIZE_LABELS,
   PROJECT_STATUSES,
@@ -61,16 +62,60 @@ export function ProjectFormModal({
   const updateProject = useServerFn(updateProjectFn);
 
   const baseId = useId();
-  const categoryListId = `${baseId}-categories`;
 
   const [form, setForm] = useState<ProjectInput>(() => toFormState(project));
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [categoryHighlight, setCategoryHighlight] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const mergedCategories = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const cat of [...categories, ...DEFAULT_PROJECT_CATEGORIES]) {
+      const cleaned = cat.trim();
+      if (!cleaned) continue;
+      const lower = cleaned.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+      list.push(cleaned);
+    }
+    return list;
+  }, [categories]);
+
+  const filteredCategories = useMemo(() => {
+    const needle = form.category.trim().toLowerCase();
+    if (!needle) {
+      return mergedCategories.slice(0, 14);
+    }
+    const prefix: string[] = [];
+    const sub: string[] = [];
+    for (const cat of mergedCategories) {
+      const lower = cat.toLowerCase();
+      if (lower.startsWith(needle)) prefix.push(cat);
+      else if (lower.includes(needle)) sub.push(cat);
+    }
+    return [...prefix, ...sub].slice(0, 14);
+  }, [form.category, mergedCategories]);
+
+  const trimmedCategory = form.category.trim();
+  const hasCustomCategoryOption =
+    trimmedCategory.length > 0 &&
+    !filteredCategories.some(
+      (cat) => cat.toLowerCase() === trimmedCategory.toLowerCase(),
+    );
+  const totalCategoryOptions =
+    filteredCategories.length + (hasCustomCategoryOption ? 1 : 0);
+
+  useEffect(() => {
+    setCategoryHighlight(0);
+  }, [trimmedCategory, totalCategoryOptions]);
+
   useEffect(() => {
     if (open) {
       setForm(toFormState(project));
+      setCategoryDropdownOpen(false);
       setError(null);
       setErrorField(null);
     }
@@ -79,13 +124,19 @@ export function ProjectFormModal({
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && !submitting) {
-        onClose();
+      if (e.key === "Escape") {
+        if (categoryDropdownOpen) {
+          setCategoryDropdownOpen(false);
+          return;
+        }
+        if (!submitting) {
+          onClose();
+        }
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, submitting, onClose]);
+  }, [open, submitting, categoryDropdownOpen, onClose]);
 
   if (!open) return null;
 
@@ -261,7 +312,7 @@ export function ProjectFormModal({
               </select>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="relative flex flex-col gap-1.5">
               <label
                 htmlFor={`${baseId}-category`}
                 className="text-sm font-medium text-ink"
@@ -271,19 +322,120 @@ export function ProjectFormModal({
               <input
                 id={`${baseId}-category`}
                 type="text"
-                list={categoryListId}
+                autoComplete="off"
+                role="combobox"
+                aria-expanded={categoryDropdownOpen && totalCategoryOptions > 0}
+                aria-autocomplete="list"
                 value={form.category}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, category: e.target.value }))
-                }
-                placeholder="e.g. SaaS, Utility"
-                className="w-full rounded-md border border-border-strong bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+                onFocus={() => setCategoryDropdownOpen(true)}
+                onBlur={() => setCategoryDropdownOpen(false)}
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, category: e.target.value }));
+                  setCategoryDropdownOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (!categoryDropdownOpen || totalCategoryOptions === 0) {
+                    return;
+                  }
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setCategoryHighlight(
+                      (prev) => (prev + 1) % totalCategoryOptions,
+                    );
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setCategoryHighlight(
+                      (prev) =>
+                        (prev - 1 + totalCategoryOptions) % totalCategoryOptions,
+                    );
+                  } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (categoryHighlight < filteredCategories.length) {
+                      const picked = filteredCategories[categoryHighlight];
+                      if (picked) {
+                        setForm((f) => ({ ...f, category: picked }));
+                      }
+                    } else if (hasCustomCategoryOption) {
+                      setForm((f) => ({ ...f, category: trimmedCategory }));
+                    }
+                    setCategoryDropdownOpen(false);
+                  }
+                }}
+                placeholder="Type to pick or create custom..."
+                className={`w-full rounded-md border bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 ${
+                  activeErrorField === "category"
+                    ? "border-danger focus:ring-danger/20"
+                    : "border-border-strong focus:border-forest focus:ring-forest/20"
+                }`}
               />
-              <datalist id={categoryListId}>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
+              {categoryDropdownOpen && totalCategoryOptions > 0 ? (
+                <div
+                  role="listbox"
+                  aria-label="Project category suggestions"
+                  className="absolute left-0 right-0 top-full z-30 mt-1 max-h-52 overflow-y-auto rounded-md border border-border-strong bg-surface p-1 shadow-[0_14px_32px_-12px_rgba(13,13,11,0.22)]"
+                >
+                  {filteredCategories.map((cat, idx) => {
+                    const active = idx === categoryHighlight;
+                    const selected =
+                      trimmedCategory.toLowerCase() === cat.toLowerCase();
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onMouseEnter={() => setCategoryHighlight(idx)}
+                        onClick={() => {
+                          setForm((f) => ({ ...f, category: cat }));
+                          setCategoryDropdownOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 rounded px-2.5 py-1.5 text-left text-xs ${
+                          active
+                            ? "bg-forest-soft text-forest"
+                            : "text-ink hover:bg-paper"
+                        }`}
+                      >
+                        <span className="font-medium">{cat}</span>
+                        {selected ? (
+                          <Check size={12} weight="bold" aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+
+                  {hasCustomCategoryOption ? (
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={
+                        categoryHighlight === filteredCategories.length
+                      }
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() =>
+                        setCategoryHighlight(filteredCategories.length)
+                      }
+                      onClick={() => {
+                        setForm((f) => ({ ...f, category: trimmedCategory }));
+                        setCategoryDropdownOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-1.5 rounded px-2.5 py-1.5 text-left text-xs ${
+                        categoryHighlight === filteredCategories.length
+                          ? "bg-forest-soft text-forest"
+                          : "text-ink hover:bg-paper"
+                      }`}
+                    >
+                      <Plus size={12} weight="bold" aria-hidden="true" />
+                      <span>
+                        Use custom category{" "}
+                        <strong className="font-semibold">
+                          &ldquo;{trimmedCategory}&rdquo;
+                        </strong>
+                      </span>
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
 

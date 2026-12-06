@@ -702,7 +702,7 @@ export function buildChatAgentPortfolioPrompt(): string {
     "}",
     "```",
     "",
-    `Allowed techStack categories: ${TECH_STACK_CATEGORIES.join(", ")}.`,
+    `Built-in techStack categories (or supply any custom category name): ${TECH_STACK_CATEGORIES.join(", ")}.`,
     "Allowed layer values: frontend_framework, frontend_host, backend_host, database, auth, payments, ai_provider, email, error_tracking, uptime_monitor, domain_dns, analytics, other.",
     "STRICT SECURITY RULE: NEVER include API keys, passwords, JWTs, database connection strings, or .env secrets anywhere in notes or URLs.",
   ].join("\n");
@@ -747,7 +747,10 @@ export function buildAgentOpenApiSpec(origin: string) {
           required: ["name"],
           properties: {
             name: { type: "string" },
-            category: { type: "string", enum: [...TECH_STACK_CATEGORIES] },
+            category: {
+              type: "string",
+              description: `Built-in aspect (${TECH_STACK_CATEGORIES.join(", ")}) or custom category name.`,
+            },
           },
         },
         DateEntryInput: {

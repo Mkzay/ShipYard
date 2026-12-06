@@ -1570,7 +1570,10 @@ export const MCP_TOOL_DEFINITIONS = [
             required: ["name"],
             properties: {
               name: { type: "string" },
-              category: { type: "string", enum: [...TECH_STACK_CATEGORIES] },
+              category: {
+                type: "string",
+                description: `Built-in aspect (${TECH_STACK_CATEGORIES.join(", ")}) or any custom category label.`,
+              },
             },
           },
         },
@@ -1676,7 +1679,10 @@ export const MCP_TOOL_DEFINITIONS = [
             required: ["name"],
             properties: {
               name: { type: "string" },
-              category: { type: "string", enum: [...TECH_STACK_CATEGORIES] },
+              category: {
+                type: "string",
+                description: `Built-in aspect (${TECH_STACK_CATEGORIES.join(", ")}) or any custom category label.`,
+              },
             },
           },
         },

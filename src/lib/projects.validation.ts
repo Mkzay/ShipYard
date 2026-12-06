@@ -29,6 +29,31 @@ export const PROJECT_SIZE_LABELS: Record<ProjectSize, string> = {
   big: "Big",
 };
 
+export const DEFAULT_PROJECT_CATEGORIES = [
+  "SaaS",
+  "Web App",
+  "Mobile App",
+  "API / Backend",
+  "Developer Tool",
+  "CLI",
+  "AI / Agent",
+  "Browser Extension",
+  "E-Commerce",
+  "Marketplace",
+  "FinTech",
+  "HealthTech",
+  "EdTech",
+  "Productivity",
+  "Utility",
+  "Content / Media",
+  "Portfolio / Site",
+  "Open Source",
+  "Internal Tool",
+  "Game",
+  "Hardware / IoT",
+  "Automation / Bot",
+] as const;
+
 export interface ProjectInput {
   name: string;
   description: string;
