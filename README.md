@@ -1,119 +1,133 @@
+<div align="center">
+
+<img src="public/og-card.png" alt="ShipYard" width="720" />
+
 # ShipYard
 
-A calm project, tech-stack, dependency, and expiry-date ledger built to track what every project runs on, which projects share a provider, and what expires next — without ever storing credentials.
+**A calm ledger for everything you build: what each project runs on, who shares a provider, and what expires next. No credentials stored, ever.**
 
-**Live Production App:** https://shipyard.mkzay.workers.dev
+[Live app](https://shipyard.mkzay.workers.dev) · [Roadmap](docs/ROADMAP.md) · [Design system](docs/DESIGN_SYSTEM.md)
+
+</div>
 
 ---
+
+## Why ShipYard
+
+After a few projects, the questions start piling up. Which projects are on Neon? Which domain renews next month? Did I ever move that app off the free tier? The answers end up scattered across dashboards, Notion boards and memory.
+
+ShipYard keeps them in one place:
+
+- **Projects** with a status, a size and a category.
+- **A stack map per project**, with services on each layer and a planned vs. actual view.
+- **A reverse lookup per service**, so you can see the blast radius before you change or cancel anything.
+- **A renewal radar** for domains and plan reviews, in your timezone.
+- **Agent sync**, so your coding assistant logs the stack as it builds.
+
+It is built around one rule: it tracks *what* you use, never the keys to it. **Secret Guard** blocks credentials before they reach the database.
 
 ## Features
 
-- **Projects Ledger & Pagination** — Track ideas, active builds, live apps, paused experiments, and shipped tools (`idea`, `building`, `live`, `paused`, `done`) with live status counts, category filters, and pagination (`/projects`).
-- **Planned vs. Actual Stack Builder** — Attach services across canonical layers (`frontend_framework`, `frontend_host`, `backend_host`, `database`, `auth`, `payments`, `ai_provider`, `email`, `error_tracking`, `uptime_monitor`, `domain_dns`, `analytics`, `other`), track `free` vs `paid` tiers, and diff your original plan against what you actually shipped.
-- **Canonical Services & Blast Radius** — Click any shared provider (Neon, Cloudflare Workers, Paystack, Resend, Vercel, Render, etc.) to inspect every dependent project and layer, with delete protection whenever a service is in use (`/services`).
-- **Important Dates (`Africa/Lagos`)** — Track domain renewals and free-tier plan review dates formatted and sorted chronologically in `Africa/Lagos` (`/dates`), with upcoming alerts surfaced on `/dashboard`.
-- **Global Quick Search (`Ctrl+K` / `⌘K`)** — Instant keyboard navigation across all projects, stack vendors, dates, and quick actions.
-- **Secret Guard (Zero Credentials Stored)** — Client + server inspection on every project, service, stack layer, date, CSV import, and agent API request blocks API keys, JWTs, PEM blocks, `.env` secrets, high-entropy tokens, and credential-bearing URIs before anything touches Postgres.
-- **Notion CSV Import & Backup Exports** — One-time idempotent migration from Notion Project Board and Tech Stack CSV exports, a 13-project starter seed, and full CSV backup downloads (`/data`).
-- **AI & Chat Agent Direct Sync (`/agent`)** — Sync projects directly from coding or chat assistants:
-  - **Scoped Personal Agent Tokens** (`sy_pat_...`, stored strictly as one-way SHA-256 hashes).
-  - **Remote MCP Server** (`POST /api/mcp`) exposing 14 full-CRUD tools across projects, stack entries, services, and dates (`list_projects`, `upsert_project_stack`, `bulk_upsert_projects`, `update_project`, `delete_project`, `update_stack_entry`, `delete_stack_entry`, `list_services`, `update_service`, `delete_service`, `list_important_dates`, `add_important_date`, `update_important_date`, `delete_important_date`).
-  - **REST API & OpenAPI 3.1 Spec** (`/api/agent/projects`, `/api/agent/projects/:projectId`, `/api/agent/stack/:entryId`, `/api/agent/services`, `/api/agent/services/:serviceId`, `/api/agent/dates`, `/api/agent/dates/:dateId`, `/api/agent/projects/upsert`, `/api/agent/projects/bulk-upsert`, and `/api/agent/openapi.json`).
-  - **Chat Agent (No-API) Sync** — Copy a ready-made portfolio export prompt into ChatGPT, Claude, or Gemini, then paste its JSON reply for dry-run Secret Guard preview + bulk upsert.
+| | |
+|---|---|
+| **Projects ledger** | Track work as `idea`, `building`, `live`, `paused` or `done`. Filter by status, size and category, with live counts and pagination. |
+| **Stack builder** | Attach services across 13 layers (frontend framework, hosts, database, auth, payments, AI, email, monitoring, DNS, analytics and more). Mark each as `free` or `paid`, and `planned` or `actual`. |
+| **Per-layer tech tags** | Log languages, frameworks and libraries per project across 9 groups. They are searchable and included in exports. |
+| **Services and blast radius** | Open any provider (Neon, Cloudflare Workers, Vercel, Resend...) to see every dependent project and layer. Deleting a service in use is blocked. |
+| **Important dates** | Domain expiries and plan reviews, sorted and displayed in `Africa/Lagos`. Upcoming ones surface on the dashboard. |
+| **Quick search** | `Ctrl+K` / `⌘K` jumps across projects, vendors, dates and actions. |
+| **Secret Guard** | Client and server checks on every write block API keys, JWTs, PEM blocks, `.env` lines, high-entropy tokens and credential-bearing URIs. |
+| **Import and export** | Idempotent Notion CSV import, a starter seed, and full CSV backups. |
+| **Agent sync** | Scoped tokens, a remote MCP server, a REST API with an OpenAPI 3.1 spec, and a paste-JSON flow for chat assistants. |
 
----
+## Agent sync
 
-## Tech Stack
+Let an AI agent keep ShipYard up to date as you ship. Create a personal token on the `/agent` page (tokens look like `sy_pat_...` and only a SHA-256 hash is stored). Then connect in whichever way suits your tool.
 
-- **Framework:** TanStack Start + React 19 + TypeScript
-- **Runtime / Edge Hosting:** Cloudflare Workers (`@cloudflare/vite-plugin`, `wrangler`)
-- **Database & ORM:** Neon Postgres (`@neondatabase/serverless`) + Drizzle ORM
-- **Auth:** Better Auth (`emailAndPassword`, `ALLOW_SIGNUPS="false"` single-owner lock, `user_id`-scoped schema)
-- **Design System & Icons:** Tailwind CSS v4 (Indigo & Citrus tokens, Light default + Dark mode, `Bricolage Grotesque` + `Plus Jakarta Sans` + `JetBrains Mono`) + `@phosphor-icons/react`
-- **Testing:** Vitest
+**MCP (Streamable HTTP)** at `POST /api/mcp`, authenticated with `Authorization: Bearer sy_pat_...`. It exposes 14 tools:
 
----
+`list_projects` · `upsert_project_stack` · `bulk_upsert_projects` · `update_project` · `delete_project` · `update_stack_entry` · `delete_stack_entry` · `list_services` · `update_service` · `delete_service` · `list_important_dates` · `add_important_date` · `update_important_date` · `delete_important_date`
 
-## Routes & API Endpoints
+**REST + OpenAPI** under `/api/agent/*`, with the spec at `/api/agent/openapi.json` (handy for Custom GPT Actions). Upserts are idempotent, and service names are normalized so you never end up with both "Neon" and "neon".
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Public overview & interactive Secret Guard check |
-| `/sign-in`, `/sign-up` | Owner authentication |
-| `/dashboard` | Live status strip, projects without a stack, upcoming dates, top services, ledger |
-| `/projects`, `/projects/$projectId` | Visual Cards / Ledger views, live-URL site icons, Per-Layer Tech Stack builder & Planned vs Actual stacks |
-| `/services`, `/services/$serviceId` | Canonical providers & reverse-lookup dependency table |
-| `/dates` | Chronological expiry & plan review reminders (`Africa/Lagos`) |
-| `/settings`, `/data` | Profile & Account management, Light/Dark Appearance settings, Notion CSV import, starter seed & CSV exports |
-| `/agent` | Personal agent tokens, Agent Setup Prompt, Chat Agent Paste-JSON sync, MCP/OpenAPI snippets |
-| `/api/health` | Health & DB configuration readiness probe (exposes zero secrets) |
-| `/api/mcp` | Streamable HTTP MCP endpoint (`Authorization: Bearer sy_pat_...`) |
-| `/api/agent/openapi.json` | OpenAPI 3.1 spec for Custom GPT Actions & automation |
-| `/api/agent/projects`, `/api/agent/projects/$projectId` | List, get, edit (`PATCH`), or delete (`DELETE`) scoped projects |
-| `/api/agent/projects/upsert`, `/api/agent/projects/bulk-upsert` | Idempotent create/update for 1 or up to 50 projects |
-| `/api/agent/stack/$entryId` | Edit (`PATCH`) or delete (`DELETE`) a project stack entry |
-| `/api/agent/services`, `/api/agent/services/$serviceId` | List, edit (`PATCH`), or delete (`DELETE`, in-use guarded) services |
-| `/api/agent/dates`, `/api/agent/dates/$dateId` | List, add, edit (`PATCH`), or delete (`DELETE`) important dates |
+**No API access?** Copy the export prompt from `/agent` into ChatGPT, Claude or Gemini, then paste the JSON it returns. ShipYard shows a dry-run Secret Guard preview before a bulk upsert.
 
----
+## Tech stack
 
-## Local Development
+| Layer | Choice |
+|---|---|
+| Framework | [TanStack Start](https://tanstack.com/start) (React 19, TanStack Router, Vite 8), TypeScript 5.9 |
+| Hosting | Cloudflare Workers via `@cloudflare/vite-plugin` and Wrangler, with Workers logs and traces on |
+| Database | Neon serverless Postgres over HTTP, with Drizzle ORM and Drizzle Kit |
+| Auth | Better Auth (email and password). Every table is scoped by `user_id`. |
+| UI | Tailwind CSS v4, Phosphor Icons, Motion, Fontsource (Fraunces, DM Sans, DM Mono) |
+| Testing | Vitest |
+| Tooling | pnpm, tsx |
 
-1. Install dependencies:
-   ```bash
-   pnpm install
-   ```
-2. Copy `.dev.vars.example` to `.dev.vars` and fill in your Neon Postgres URL, auth secret, and owner credentials:
-   - `DATABASE_URL`
-   - `BETTER_AUTH_SECRET` (32+ random characters)
-   - `BETTER_AUTH_URL="http://localhost:5173"`
-   - `BETTER_AUTH_TRUSTED_ORIGINS=""` (optional comma-separated extra origins)
-   - `ALLOW_SIGNUPS="false"`
-   - `OWNER_NAME`, `OWNER_EMAIL`, `OWNER_PASSWORD`
-3. Push the Drizzle schema to Neon and seed your owner account:
-   ```bash
-   pnpm db:push
-   pnpm seed:owner
-   ```
-4. Start the local dev server:
-   ```bash
-   pnpm dev
-   ```
-5. Run checks before deploying:
-   ```bash
-   pnpm test
-   pnpm typecheck
-   pnpm build
-   ```
+## Getting started
 
----
+You need Node.js, pnpm and a [Neon](https://neon.tech) Postgres database.
 
-## Cloudflare Workers Deployment & GitHub Auto-Deploy
-
-### Required Worker Secrets
-Provision secrets cleanly with Wrangler (never commit them in `wrangler.jsonc` or git):
 ```bash
-pnpm exec wrangler secret put DATABASE_URL
-pnpm exec wrangler secret put BETTER_AUTH_SECRET
-pnpm exec wrangler secret put BETTER_AUTH_URL
+pnpm install
+cp .dev.vars.example .dev.vars   # then fill in the values below
+pnpm db:push                     # push the Drizzle schema to Neon
+pnpm seed:owner                  # create your owner account
+pnpm dev
 ```
-`ALLOW_SIGNUPS="false"` is already locked in `wrangler.jsonc`.
 
-### Manual Deploy
-```bash
-pnpm deploy
+| Variable | Notes |
+|---|---|
+| `DATABASE_URL` | Neon Postgres connection string |
+| `BETTER_AUTH_SECRET` | 32+ random characters. Required in production. |
+| `BETTER_AUTH_URL` | Base URL of the app, e.g. `http://localhost:3000` |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | Optional comma-separated extra origins (custom domain, previews) |
+| `ALLOW_SIGNUPS` | `false` locks the app to existing accounts. See the note below. |
+| `OWNER_NAME`, `OWNER_EMAIL`, `OWNER_PASSWORD` | Used by `pnpm seed:owner` |
+
+> **About signups:** if `ALLOW_SIGNUPS` is unset, signups are **open**. `wrangler.jsonc` currently sets it to `"true"`, so anyone can create their own isolated workspace. For a private single-owner deployment, change it to `"false"` before you deploy.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Start the dev server |
+| `pnpm build` / `pnpm preview` | Production build and local preview |
+| `pnpm test` | Run the Vitest suite |
+| `pnpm typecheck` | Type-check with `tsc --noEmit` |
+| `pnpm db:push` / `db:generate` / `db:studio` | Drizzle schema push, migrations, and studio |
+| `pnpm seed:owner` | Create or update the owner account |
+| `pnpm deploy` | Build and deploy to Cloudflare Workers |
+
+## Deploying to Cloudflare Workers
+
+1. Set the secrets (never commit them):
+   ```bash
+   pnpm exec wrangler secret put DATABASE_URL
+   pnpm exec wrangler secret put BETTER_AUTH_SECRET
+   pnpm exec wrangler secret put BETTER_AUTH_URL
+   ```
+2. Deploy with `pnpm deploy`.
+3. Check `GET /api/health`. It should return `{"ok":true,"service":"shipyard","dbConfigured":true,...}` and never exposes secrets.
+
+For automatic deploys, connect the repo under **Workers & Pages → shipyard → Settings → Build**, with `main` as the production branch, `pnpm build` as the build command and `pnpm exec wrangler deploy` as the deploy command.
+
+## Project structure
+
 ```
-Then confirm `GET /api/health` returns `{"ok":true,"service":"shipyard","dbConfigured":true,...}`.
+src/
+  routes/        File-based routes: app pages, auth, /api/agent/*, /api/mcp, /api/health
+  components/    UI grouped by feature (projects, stack, services, dates, landing...)
+  lib/           Server functions, validation, Secret Guard, search, agent sync, tests
+  db/            Drizzle schema (app + auth) and the owner seed script
+docs/            ROADMAP.md and DESIGN_SYSTEM.md
+```
 
-### Enable Automatic Deploys from GitHub `main`
-In the **Cloudflare Dashboard** → **Workers & Pages** → **`shipyard`** → **Settings** → **Build** (**Workers Builds**):
-- **Repository:** `Mkzay/ShipYard`
-- **Production branch:** `main`
-- **Build command:** `pnpm build`
-- **Deploy command:** `pnpm exec wrangler deploy`
+## Docs
 
----
+- [Roadmap and locked decisions](docs/ROADMAP.md)
+- [Design system ("Harbor Control")](docs/DESIGN_SYSTEM.md)
 
-## Design System & Roadmap
-- Architecture tokens, color combinations, typography, and UX/IA standards are documented in [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
-- Post-v1 milestones and v2 backlog are tracked in [docs/ROADMAP.md](./docs/ROADMAP.md).
+## Author
+
+Built by [Mkzay](https://github.com/Mkzay) · [mkzay.me](https://mkzay.me)
