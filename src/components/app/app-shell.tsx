@@ -94,8 +94,8 @@ export function AppShell({ user, children }: AppShellProps) {
 
   return (
     <div className="blueprint-grid min-h-[100dvh] flex bg-canvas text-ink">
-      {/* Harbor Control Desktop Navy Sidebar (232px) */}
-      <aside className="hidden md:flex md:w-[232px] md:shrink-0 md:flex-col bg-[var(--navy)] p-4 text-[#FFFDF8]">
+      {/* Harbor Control Desktop Navy Sidebar (232px, sticky full viewport) */}
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-[100dvh] md:w-[232px] md:shrink-0 md:self-start md:flex-col md:overflow-hidden bg-[var(--navy)] p-4 text-[#FFFDF8]">
         <div className="flex items-center px-2 pt-1 pb-6">
           <Link
             to="/dashboard"
